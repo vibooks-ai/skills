@@ -589,10 +589,11 @@ Use:
 - `transfers` for bank, debit, cash, and credit-card statement-account
   movements between the business's own accounts
 - `settlements` for platform, payment-processor, POS-summary, OTA, and other
-  external payout events where gross activity, fees, refunds, taxes, reserves,
+  external payout events where gross activity, fees, refunds, reserves,
   adjustments, and net cash settle together; use `lines[]` when the statement
   has variable processor components instead of forcing every amount into the
-  fixed gross/tax/fee/refund/reserve fields
+  fixed gross/fee/refund/reserve fields; sales tax the business collected or
+  paid on fees never goes on a settlement (see below)
 - on invoices, bills, sales receipts, and expenses, use document
   `adjustments[]` for separate non-tax fee, levy, tip, rebate, or similar
   components instead of hiding them inside subtotal lines or tax setup
@@ -1594,8 +1595,13 @@ activity or a later run covers it.
 - platform payout, merchant-processor remittance, OTA remittance, or other
   net settlement without customer-level sale evidence: prefer flexible
   `settlements` with `lines[]`; economically it ties gross activity, fees,
-  refunds, reserves, taxes, custom adjustments, and net cash to one
-  source-aware event
+  refunds, reserves, custom adjustments, and net cash to one source-aware
+  event. If the payout includes sales tax the business collected, record the
+  batch's sales as one tax-coded `sales-receipt` to the clearing account and
+  settle that; if the fees carry GST/HST the business can claim, record that
+  tax on a tax-coded `bill` or `expense` paid from the clearing account. A
+  settlement line on a sales tax account is refused
+  (`SETTLEMENT_TAX_ACCOUNT_NOT_ALLOWED`)
 - summary-based restaurant or small-lodging close: use sales receipts,
   expenses, receipts or payments, and settlements plus dimensions such as
   store, channel, or property; do not model POS or PMS front-office activity
