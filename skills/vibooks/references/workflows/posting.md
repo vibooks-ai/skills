@@ -525,7 +525,14 @@ Use the correct field for the correct date:
   when both transaction and posting dates are shown, retain the transaction
   date in the original evidence and the bank-line `reference` or `note`, and
   never use the statement period-end or closing date
-- `application_date`: when a receipt or payment is applied to AR or AP
+- `application_date`: when a receipt, payment or supplier credit is applied
+  to AR or AP; never before that receipt, payment or credit, nor before the
+  invoice or bill it settles (`APPLICATION_DATE_BEFORE_DOCUMENT`), and in an
+  open period even when `posting_date` is later. A receipt or payment created
+  with `applications` applies on its own date, so date it on or after every
+  document it pays, or create it unapplied and apply it later
+- `unapply_date`: never before the application it undoes
+  (`UNAPPLY_DATE_BEFORE_APPLICATION`), and in an open period
 - `action_date`: the accounting date for cancellation or void workflows on
   posted source documents
 
