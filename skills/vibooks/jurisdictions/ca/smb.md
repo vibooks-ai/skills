@@ -171,6 +171,16 @@ economic event and pay-date period, and use the official correction operation.
 Older records without verified retained authorization require a current Payroll
 place. Current statutory readiness remains required.
 
+Every native payroll calculation seals the employee's year to date: every posted
+run of the tax year paid on or before its pay date, including another run paid
+the same day. Post each calculation soon after previewing it. When the run
+replaces or corrects a posted run, send that run's ID as `correction_source_id`
+in the preview so its year to date leaves it out. If posting answers `409
+PAYROLL_YTD_BASIS_CHANGED`, another run was posted, reversed or replaced since,
+or the replacement did not name the run it replaces: preview again and post the
+new result, never the old one. A payroll batch holding a stale calculation is
+cancelled and created again.
+
 For supported Canadian payroll dates, treat statutory payroll and vacation pay
 as effective-dated, server-selected bookkeeping workflows. Never extend a prior
 rule release because the next interval appears unchanged. If Vibooks reports a
@@ -321,12 +331,6 @@ When a payroll may contain special pay:
    Québec source-deduction release, posts the accounting, and produces the pay
    statement; PDOC, T4032, WebRAS, and deduction tables do not determine the
    underlying special-pay entitlement
-8. post each calculation soon after previewing it, one employee run at a time.
-   The preview's year to date counts every posted run of the tax year paid on or
-   before its pay date, including another period's run paid the same day. If
-   posting answers `409 PAYROLL_YTD_BASIS_CHANGED`, another run was posted,
-   reversed or replaced since: preview again and post the new result, never the
-   old one
 
 Keep the workpaper and authority evidence attached or referenced with the
 payroll support. If jurisdiction, employee class, exemption, effective rule,
