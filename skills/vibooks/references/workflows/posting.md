@@ -1444,6 +1444,21 @@ Subledger integrity rules:
   reclassifications, opening stock corrections, or other true exceptions; do
   not split normal buy/sell activity into both a source document and a second
   manual inventory movement
+- inventory movements belong to the workflow that recorded them; each
+  movement's `source_type` says which. Reverse a movement with
+  `inventory-adjustments/{id}:reverse` only when `source_type` is
+  `inventory_adjustment` (a receive, issue, adjust or revalue entered by hand)
+  and it is the item's latest posted movement. For any other `source_type`
+  (invoice, credit_note, sales_receipt, customer_refund, bill, expense,
+  purchase_receipt, vendor_credit, vendor_refund), correct the document
+  instead: void, replace or credit it, cancel or replace a vendor credit, or
+  reverse a credit note. That also reverses its stock; the movement route
+  refuses it with `INVENTORY_REVERSE_USE_DOCUMENT_WORKFLOW`
+- manual receive, issue, adjust and revalue post to the item's own inventory
+  account, and an issue to the item's cost of goods sold account; do not send
+  `inventory_account_id` (another account is refused with
+  `INVENTORY_ACCOUNT_MISMATCH`); send `offset_account_id` only to choose the
+  other side, for example a spoilage expense account
 
 Reimbursement and vendor-advance rule:
 
