@@ -579,6 +579,24 @@ applying payments, imports, previews, reads and setup.
   approver token for another principal, and removing the last other approver
   of a `standard` or `strict` book, need the person's go-ahead and the phrase
   from the first refusal
+- approvals bind what they approve: an `entry.post` or `entry.batch_post`
+  approval records the posting content of each draft entry it names
+  (attachments are not part of it). Finish editing a draft before you request
+  its posting approval. If the draft changes afterwards
+  (`PATCH /v1/books/{book_id}/entries/{entry_id}`), Vibooks expires the open
+  request (`status: expired`, `expired_reason: entry_changed`): request a new
+  approval for the entry as it is now and ask the approver to approve that one.
+  Saving the draft without changes keeps the approval. Approving or posting
+  with a request whose draft changed answers `APPROVAL_NOT_APPROVED` or 409
+  `APPROVAL_CONTENT_CHANGED`; never retry with the same approval. The
+  approval-policy read shows each operation's `approval_binding`
+  (`request_body`, `draft_content`, `plan_fingerprint`). After updating to
+  1.6.3, open posting approvals from earlier versions read `expired` with
+  `expired_reason: approval_predates_content_binding`; request them again
+- give an approval's `expires_at` as an RFC 3339 time with its zone (for
+  example `2026-12-31T23:59:59Z`) later than now, or leave it out for no
+  expiry
+- data and book exports from Vibooks 1.6.3 do not open in earlier versions
 - change a book's approval level only when the person asks. With another
   approver, request approval of `book.lower_approval_level` (request payload
   `{"approval_level": "<new level>"}`) and send the change with that
