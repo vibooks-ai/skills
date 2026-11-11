@@ -457,8 +457,12 @@ Rules:
 - when matching, require the same statement account, the same source currency,
   and no duplicate reuse of an entry that is already matched to another
   statement line for the same account
-- Vibooks may match within a controlled timing window around `statement_date`;
-  matching does not make that field the transaction's recognition date
+- a manual match accepts a posted entry dated on or before the line's
+  `statement_date` however old (a cheque cashed weeks later), and an entry
+  dated after the line only within the 14-day window; `:match-candidates`
+  suggests the window by default, and `?purpose=match` lists every entry a
+  match accepts; matching does not make `statement_date` the transaction's
+  recognition date
 - one statement line may match multiple posted entries when their net movement
   on the statement account equals the signed statement amount
 - when a statement line reveals a missing transaction and the full treatment is
@@ -476,8 +480,19 @@ Rules:
   movement are themselves supported; if they are not, or approval is absent,
   leave the line `unmatched` so reconciliation and period close remain blocked;
   do not convert a genuine unrecorded movement to `reviewed_exception`
-- use reviewed exceptions only for lines that are explained and documented but
-  cannot yet be formally matched
+- review a line as an exception only when it is explained and documented but
+  cannot be matched exactly (a net payout, a home-currency line for an entry
+  recorded in another currency, a timing difference), and name the posted
+  entries it covers with `entry_ids` (`?purpose=exception` lists them);
+  `timing_difference`, `net_settlement_exception` and
+  `processor_settlement_exception` require them; whatever the line and its
+  entries do not agree on stays in the reconciliation's difference
+- an exception that covers no entry is bank activity the books do not hold:
+  it keeps every reconciliation of its date open (`EXCEPTION_WITHOUT_ENTRIES`);
+  record the fee, interest or other movement instead of leaving it as an
+  exception; payroll payments are matched, never covered by an exception
+- an exception reviewed before Vibooks 1.6.3 names no entries; review it again
+  with the entries it covers
 - when statement evidence proves only that money moved, keep the business
   nature, recognition date, and tax-documentation checks unresolved instead of
   inventing them from the bank memo
@@ -491,9 +506,51 @@ Rules:
    transaction, or—with explicit approval—record a genuine but unclassified
    movement against suspense without a tax claim; then auto-match it
 4. ignore unmatched lines only with a reason
-5. create a reconciliation snapshot
-6. treat reconciliation as complete only when unmatched items and unexplained
-   difference are zero
+5. create a reconciliation with `post-v1-books-book-id-reconciliations`,
+   sending the `statement_ending_balance` printed on the statement for
+   `statement_date`; the field is required and must come from the statement,
+   never from the ledger or an earlier read of `ledger_balance`
+6. read the result from the `current_*` figures: `statement_ending_balance`,
+   less `current_unmatched_amount`, plus `outstanding_increase_total`
+   (deposits in transit), less `outstanding_decrease_total` (outstanding
+   cheques and payments), is `current_adjusted_statement_balance`;
+   `current_difference` is that less `current_ledger_balance`; the stored
+   `adjusted_statement_balance` and `difference` are the snapshot at creation
+7. treat reconciliation as complete only when `status` is `completed` and
+   `needs_review` is false; otherwise follow `open_reasons` or `review_reasons`
+
+Outstanding-item rules:
+
+- a posted entry is cleared on the statement date only when a statement line of
+  the account dated on or before that date is matched to it or covers it as an
+  exception; other entries dated on or after the account's first statement line
+  are listed in `outstanding_items` (create and detail reads)
+- an outstanding cheque, payment or deposit is normal: do not create, move or
+  reverse entries to make it disappear; it clears when the next statement's
+  line is matched to it, and the earlier reconciliation keeps showing it as
+  outstanding on its own date (`cleared_statement_date` gives the later date)
+- investigate an item that stays outstanding over several statements (a stale
+  cheque, a deposit that never arrived) through the owning document's
+  correction workflow, never a balancing journal
+- an entry matched to a statement line, or covered by an exception, is cleared
+  on that line's date wherever its own date falls; only unlinked entries dated
+  before the account's first statement line (`statement_lines_from`) and
+  opening balance entries are presumed in the statement's opening balance;
+  check `presumed_cleared_items` on the first reconciliation, and match an old
+  cheque that cleared after the first line to its line instead of leaving it
+  presumed
+- `LINE_MATCHED_TO_LATER_ENTRY` means a line is matched to an entry the books
+  date after the statement date; correct the entry's date through its document
+  workflow if it belongs in the period, otherwise expect the difference until
+  the next reconciliation
+- a reconciliation stays open with `NO_STATEMENT_LINES` until statement lines
+  dated on or before the statement date exist for an account with activity
+  besides its opening balance
+- a completed reconciliation with `needs_review` true (for example one an
+  earlier version completed without the statement's balance) is not evidence
+  that the account is reconciled; create a new reconciliation for that
+  statement date with the statement's ending balance, and never edit or delete
+  the old one
 
 Statement-account review rule:
 
@@ -512,7 +569,9 @@ statements, but keep the ledger account itself as a liability.
 3. post each charge to that liability account
 4. post each payment against that liability account
 5. import or create card statement lines for the same liability account
-6. compare the liability balance to the card statement ending balance
+6. create the reconciliation with the card statement's ending balance (an
+   amount owed is positive); outstanding increases are charges not yet on the
+   statement and outstanding decreases are payments and credits not yet on it
 7. investigate timing differences, missing charges, duplicate charges,
    interest, fees, and card-payment settlement timing
 8. do not consider the card reconciled until the liability balance ties to the
