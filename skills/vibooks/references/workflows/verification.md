@@ -172,9 +172,12 @@ report access after expiry also applies to accountant packages.
 
 An accountant package is for review, not a restorable book transfer or database
 backup. Its attachment manifest lists evidence; it does not bundle the original
-attachment files. Portable whole-book export/import and backup/restore retain
-their separate module requirements. Check live discovery on the connected app;
-an older app may require an upgrade to provide report-based package access.
+attachment files. Creating a backup (`POST /api/admin/backup`) and exporting a
+book (`POST /api/admin/export-book`) need no licence module: a person can always
+take their own records out, even after deactivating a computer. Book import and
+the automatic backup plan keep their module requirements. Check live discovery on
+the connected app; an older app may still require modules for backup and export,
+and may require an upgrade to provide report-based package access.
 
 When importing a book, first read `approval_level` in
 `POST /api/admin/import-book:preview` (`source`, `planned`,
