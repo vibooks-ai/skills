@@ -668,8 +668,10 @@ Before closing a period:
      `exchange_rate_effect`, outside the activities; investing or financing
      done without cash ends the report with a `non_cash_investing_financing`
      row (`row_kind: disclosure`), negative when a void takes back an earlier
-     one and never including opening balances: present it as a note, not as a
-     cash flow
+     one and never including opening balances or FX runs; it lists only what
+     the entry's own cash did not pay or receive: present it as a note, not as
+     a cash flow. A realised exchange gain or loss on a transfer between bank
+     accounts in different currencies shows as operating cash
    - selling an asset by a manual journal with a gain shows the gain as
      operating; record sales through Fixed Assets to keep all proceeds in
      investing. An expense the owner or a lender paid directly is not listed as
