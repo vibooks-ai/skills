@@ -594,9 +594,9 @@ applying payments, imports, previews, reads and setup.
   1.6.3, open posting approvals from earlier versions read `expired` with
   `expired_reason: approval_predates_content_binding`; request them again
 - give an approval's `expires_at` as an RFC 3339 time with its zone (for
-  example `2026-12-31T23:59:59Z`) later than now, or leave it out for no
-  expiry
-- data and book exports from Vibooks 1.6.3 do not open in earlier versions
+  example `2026-12-31T23:59:59Z`) later than now, or leave it out (or give a
+  year-9999 time) for no expiry
+- data and book exports from Vibooks 1.6.3 do not open in 1.6.1 or earlier
 - change a book's approval level only when the person asks. With another
   approver, request approval of `book.lower_approval_level` (request payload
   `{"approval_level": "<new level>"}`) and send the change with that
