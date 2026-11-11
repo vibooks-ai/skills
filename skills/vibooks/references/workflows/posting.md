@@ -427,6 +427,15 @@ correction.
   as accrued revenue or accrued expense entries
 - choose `invoice`, `bill`, or `entry` template kinds based on the real source
   workflow; do not turn recurring AR or AP into manual journals
+- invoice and bill templates may carry `adjustments` (discounts, surcharges)
+  in the same shape as the invoice or bill; they are validated when the
+  template is saved, stored with their `mode` (inferred when omitted, so name
+  it to be explicit), and added to every occurrence, with a percent
+  recomputed on each occurrence's subtotal. A template saved before App 1.6.3
+  has no `adjustments` field: read the template, and when the business
+  expects a standing discount or surcharge it lacks, patch the full
+  `template` with it before the next run instead of correcting each generated
+  invoice or bill afterwards
 - do not use recurring templates to imitate prepaid or deferred recognition
   schedules line by line when one originating balance should be amortized or
   recognized over time

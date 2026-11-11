@@ -604,7 +604,10 @@ Before closing a period:
    control balance: explain any non-zero `reconciliation.ar.unattributed` or
    `reconciliation.ap.unattributed` to the person (for example an opening
    balance or a manual journal on a control account) and never journal it
-   away; surface every document in `qualifications`. The Overview
+   away; surface every document in `qualifications`: a
+   `LEDGER_OPEN_AMOUNT_DIFFERS` item is a document whose stored open amount
+   disagrees with its postings, so resolve it with the person before closing.
+   The Overview
    `accounts_receivable` and `accounts_payable` equal the aging total on the
    dashboard's `as_of`; read `open_items` for overdue, per-currency figures
    and the reconciliation, and when `open_items_unavailable` is present, say
