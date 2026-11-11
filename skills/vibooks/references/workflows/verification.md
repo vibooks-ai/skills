@@ -652,7 +652,28 @@ Before closing a period:
    any adjusting entry. Never post it yourself; Vibooks does not post it either
 9. when dimensions are used for departments, projects, branches, or locations,
    run grouped management reports with `group_by_dimension_id` and targeted
-   slices with `dimension_filter`
+   slices with `dimension_filter`. Filters select journal lines, and documents
+   tag their revenue and expense lines, not their receivable, payable, tax or
+   bank lines, so a filtered trial balance or balance sheet includes a row
+   with `line: "not_specified"` ("Not specified") holding the net of what the
+   filter leaves out. It is not an account and not an error; never post
+   entries to remove it. Only an unfiltered report refused with
+   `REPORT_NOT_RECONCILED` means the ledger needs attention. A filtered cash
+   flow classifies tagged cash by its whole entry and reports tagged cash moved
+   to or from untagged cash accounts as `cash_transfers_not_specified`
+   - the cash flow is direct-method and every cash line is a gross flow: cash
+     received goes to the activity that supplied it and cash paid to the
+     activity that used it; a void or reversal is classified like its original
+     and cancels it; an FX run's change in foreign-currency cash appears as
+     `exchange_rate_effect`, outside the activities; investing or financing
+     done without cash ends the report with a `non_cash_investing_financing`
+     row (`row_kind: disclosure`), negative when a void takes back an earlier
+     one and never including opening balances: present it as a note, not as a
+     cash flow
+   - selling an asset by a manual journal with a gain shows the gain as
+     operating; record sales through Fixed Assets to keep all proceeds in
+     investing. An expense the owner or a lender paid directly is not listed as
+     a non-cash activity
 10. when Canadian vacation pay is active, run the vacation-pay report as of the
     close date; require employee event balances to equal the active Vacation Pay
     Payable GL balance, each reference period's target/credit/true-up trace to
