@@ -321,6 +321,12 @@ When a payroll may contain special pay:
    Québec source-deduction release, posts the accounting, and produces the pay
    statement; PDOC, T4032, WebRAS, and deduction tables do not determine the
    underlying special-pay entitlement
+8. post each calculation soon after previewing it, one employee run at a time.
+   The preview's year to date counts every posted run of the tax year paid on or
+   before its pay date, including another period's run paid the same day. If
+   posting answers `409 PAYROLL_YTD_BASIS_CHANGED`, another run was posted,
+   reversed or replaced since: preview again and post the new result, never the
+   old one
 
 Keep the workpaper and authority evidence attached or referenced with the
 payroll support. If jurisdiction, employee class, exemption, effective rule,
