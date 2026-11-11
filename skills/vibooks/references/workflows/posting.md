@@ -1038,6 +1038,13 @@ Subledger integrity rules:
   fingerprint unchanged into individual or batch post. A missing/mismatched
   fact, unpublished pay-date rule, unsupported earning meaning or incomplete
   setup must stop before any payroll, journal or statement mutation
+- a payroll replacement keeps the pay date in the original run's accounting
+  period and calendar year (`PAYROLL_REPLACE_PERIOD_CHANGE` otherwise): to
+  move a run to another period or year, reverse it on its own date and post a
+  new run. A run that a prepared remittance reports cannot be reversed or
+  replaced until that remittance is cancelled; a paid one needs a separate
+  adjustment. Reversing or replacing a run also reverses the vacation accrual
+  it owns
 - reverse or replace Canadian payroll only with the complete retained
   employee/profile identity, calculation release/snapshot/fingerprint,
   pay-statement facts, detailed component arrays, cash account, date, and
