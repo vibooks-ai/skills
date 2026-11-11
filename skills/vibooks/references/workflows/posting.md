@@ -1598,8 +1598,11 @@ activity or a later run covers it.
   refunds, reserves, custom adjustments, and net cash to one source-aware
   event. If the payout includes sales tax the business collected, record the
   batch's sales as one tax-coded `sales-receipt` to the clearing account and
-  settle that; if the fees carry GST/HST the business can claim, record that
-  tax on a tax-coded `bill` or `expense` paid from the clearing account. A
+  settle that; if the fees carry GST/HST the business can claim, record the
+  whole fee, tax included, as a tax-coded `bill` or `expense` paid from the
+  clearing account, and put the fee on the settlement as a line on that
+  clearing account (not on the fee expense account, which the bill already
+  debits). A
   settlement line on a sales tax account is refused
   (`SETTLEMENT_TAX_ACCOUNT_NOT_ALLOWED`)
 - summary-based restaurant or small-lodging close: use sales receipts,
