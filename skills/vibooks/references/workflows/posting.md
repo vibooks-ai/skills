@@ -121,6 +121,11 @@
   `entries/{entry_id}:reverse`, set `reversal_date` instead; if the
   workflow-specific date is optional and omitted, Vibooks defaults it to
   today
+- a reversal entry (one with `reverses_entry_id`, or `source_type`
+  `reversal`) cannot itself be reversed: generic `entries/{entry_id}:reverse`
+  refuses it with `ENTRY_REVERSE_REVERSAL_NOT_ALLOWED`. To undo a mistaken
+  void, cancel, replace or run reversal, record a new document, run or entry
+  instead
 - reversing an entry, transfer, settlement, bank deposit, inventory
   adjustment, payroll or fixed-asset run, vacation calculation or recognition
   line needs the person's go-ahead first: ask in one sentence and send their
