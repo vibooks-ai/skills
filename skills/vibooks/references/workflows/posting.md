@@ -1278,6 +1278,22 @@ Subledger integrity rules:
   completed Block 15A total up to the next whole hour once, not per period or
   payment. The live API contract determines which fields the connected version
   supports; do not send newer fact shapes to a version that does not advertise them.
+  For Block 17C, use the definition's other-monies catalog items; Vibooks
+  reports each under its ROE Web Appendix D Table 12 code (closure_bonus and
+  loyalty_bonus B10, event_bonus B07, holiday_bonus B05, production_bonus B06,
+  retention_bonus B08, separation_bonus B09, employer_controlled_gratuities
+  G00, accumulated_overtime T00, pay_in_lieu_of_notice Y00, retiring_allowance
+  R00, severance_pay E00, honorarium H00). severance_pay, retiring_allowance and
+  honorarium are not insurable, so their supplemental amounts are not added to
+  Block 15B or the last pay period. A pay_adjustment has no single code (J00 or
+  O00): the draft export refuses it, so complete Block 17C in ROE Web from the
+  worksheet. Blocks 15B and 15C are each period's EI insurable earnings from
+  the posted calculation, not gross pay; mark pay that is not insurable in
+  payroll before preparing. If a draft export returns `ROE_ARTIFACT_STALE`
+  because the worksheet's Blocks 15A to 15C differ from the payroll records,
+  create the corrected successor (below) and export that one; never edit the
+  retained worksheet. If the person already issued an ROE from an earlier
+  worksheet, tell them to check it and amend it in ROE Web.
   If Block 19 special payments or another unsupported field applies,
   stop instead of approximating it. Only Service Canada supplies the official
   ROE PDF after issue. Optional external-completion evidence records only what

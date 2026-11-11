@@ -719,7 +719,10 @@ rather than demanding every period since hire for a long-serving employee.
 The source window is 53 weekly, 27 biweekly, 25 semimonthly, 13 monthly, or
 14 four-weekly periods, or the shorter employment history. Block 15B uses its
 own shorter earnings window; missing, duplicated, or overlapping required
-periods must remain blockers. For each Block 17B fact, verify a holiday after
+periods must remain blockers. Blocks 15B and 15C are insurable earnings, not
+gross pay, and a non-insurable Block 17C amount (E00, R00, H00) is never added
+to them; a draft export that returns `ROE_ARTIFACT_STALE` needs a corrected
+successor worksheet. For each Block 17B fact, verify a holiday after
 Block 11, positive exact two-decimal `amount`, nonnegative `hours` with at most
 four decimal places, explicit `source_inclusion`, and a nonempty
 `source_evidence_reference`. Unknown inclusion or an amount alone is insufficient.
