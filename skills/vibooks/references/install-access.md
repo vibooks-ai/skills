@@ -628,6 +628,13 @@ Rules:
 - never store secrets in the repo or workspace
 - when an explicit loopback address is needed, prefer a numeric loopback host
   over `localhost`
+- a saved API token, local bootstrap credential or `--as-person` credential is
+  used only with the exact address (scheme, host and port) it was saved for;
+  setting `VIBOOKS_BASE_URL` to any other address, including `localhost`
+  instead of `127.0.0.1`, sends no saved credential
+- a Vibooks server on another computer needs an `https://` address and its
+  own token in `VIBOOKS_TOKEN`; `vibooks-cli` refuses to send any token over
+  plain `http://` except to a loopback address
 - do not expose the local API on `0.0.0.0` unless the user explicitly asks for
   a remote-access setup
 - prefer environment variables over CLI flags for secrets

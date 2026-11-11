@@ -126,6 +126,12 @@
   refuses it with `ENTRY_REVERSE_REVERSAL_NOT_ALLOWED`. To undo a mistaken
   void, cancel, replace or run reversal, record a new document, run or entry
   instead
+- an earlier version allowed reversing a reversal, which put a voided,
+  cancelled or replaced document's amounts back in the books while it stayed
+  voided. If you find such a pair, do not try to reverse it again; tell the
+  person and, with their go-ahead, record one journal entry that removes those
+  amounts, copying the original lines' tax code and tax detail so the sales tax
+  return stays correct
 - reversing an entry, transfer, settlement, bank deposit, inventory
   adjustment, payroll or fixed-asset run, vacation calculation or recognition
   line needs the person's go-ahead first: ask in one sentence and send their
