@@ -630,8 +630,8 @@ Use:
   or partial-credit semantics, keep it as a normal document line instead of an
   adjustment
 - `bank-deposits` when cash, undeposited funds, owner contributions, loan
-  proceeds, direct income, customer-deposit holding balances, or similar
-  non-statement source accounts are deposited into a bank statement account
+  proceeds, direct income, or similar non-statement source accounts are
+  deposited into a bank statement account
 - `payroll-runs` for payroll results that post wages, withholdings, employer
   tax, liabilities, and cash settlement
 - `opening-balances` for cutover balances
@@ -724,9 +724,32 @@ Subledger integrity rules:
   not journal these differences by hand
 - bank deposits debit the destination bank statement account and use signed
   source lines: positive lines credit non-statement sources such as
-  undeposited funds, cash on hand, revenue, equity, loan liabilities, or
-  customer-deposit holding balances; negative lines debit deductions such as
-  merchant fees so the bank line stays at the net deposit
+  undeposited funds, cash on hand, revenue, equity, or loan liabilities;
+  negative lines debit deductions such as merchant fees so the bank line stays
+  at the net deposit
+- `bank-deposits` takes `currency`, the currency of the deposited funds and of
+  every line amount; omitted, it is the book's currency. Never put Accounts
+  Receivable, Accounts Payable, Customer Deposits or Vendor Advances on a
+  deposit, settlement, statement-line entry, document line or funding account
+  (`CONTROL_ACCOUNT_DOCUMENT_REQUIRED`). Record money a customer paid as a
+  `receipt`; left unapplied, it is the customer's deposit. Record money from a
+  supplier as a vendor refund or payment
+- for funds received in another currency (for example a USD sales receipt in
+  Undeposited Funds of a CAD book), always send that `currency`. If the bank
+  account holds that currency, send `exchange_rate` for the deposit date; if
+  the bank converted the funds, send `converted_amount`, the book-currency
+  amount on the bank statement, and no rate. Vibooks takes the funds out at
+  what they are carried at and books the realised exchange gain or loss
+  (`exchange_difference`). Deposit only what the account holds in that
+  currency (`BANK_DEPOSIT_EXCEEDS_HELD_FUNDS`); a deposit in the book's
+  currency that would take another currency's funds is refused with
+  `BANK_DEPOSIT_FOREIGN_FUNDS_CURRENCY_REQUIRED`, and the message names the
+  currency to send
+- if the `document_consistency_review` task lists
+  `CONTROL_ACCOUNT_POSTED_WITHOUT_DOCUMENT` or
+  `BANK_DEPOSIT_FOREIGN_FUNDS_CLEARED_IN_BOOK_CURRENCY`, reverse that deposit
+  with `bank-deposits/{id}:reverse`, then record the receipt or payment, or the
+  deposit again in the funds' currency
 - do not replace receipt or payment application with ad hoc journal lines
   against AR or AP control accounts
 - if a document or settlement uses a non-default control account, pass the
@@ -1645,7 +1668,7 @@ activity or a later run covers it.
   account
 - bank deposit: prefer `bank-deposits`; economically it debits the destination
   bank statement account, credits positive source lines such as cash, tax
-  receivable, clearing, revenue, equity, loan, or holding balances, and debits
+  receivable, clearing, revenue, equity, or loan balances, and debits
   negative deduction lines such as merchant fees so the deposit matches the
   bank's net amount
 - platform payout, merchant-processor remittance, OTA remittance, or other
