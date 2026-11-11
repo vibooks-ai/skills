@@ -629,8 +629,18 @@ Use:
   order-level reporting, refund tracing, or invoice-like support. Summary
   settlement is acceptable for anonymous POS, restaurant, retail, marketplace,
   or Stripe batches when the external report is retained as evidence and
-  Vibooks only needs gross sales, tax, refunds, reserves, fees, adjustments,
-  and net payout at the batch level
+  Vibooks only needs gross sales, refunds, reserves, fees, adjustments, and
+  net payout at the batch level
+- sales tax never goes on a settlement: settlement lines carry no tax code,
+  so tax posted there does not reach the sales tax return (current Vibooks
+  refuses a settlement line to a sales tax account). When the batch includes
+  GST/HST, QST, PST or other sales tax the business collected, record the
+  batch's sales as one `sales-receipt` with tax codes and `payment_account_id`
+  set to the processor clearing account, then settle that clearing account
+  with a `settlement` whose gross line names the `sales_receipt_id`. Tax that
+  a marketplace collected and remits itself is not the business's sales tax;
+  leave it out of the sales and record only what the business earned and was
+  paid
 - for Stripe, payment processor, marketplace, POS, or OTA evidence that
   identifies customer-level sales, create the customer sale first as a
   `sales-receipt` with `payment_account_id` set to the configured processor
