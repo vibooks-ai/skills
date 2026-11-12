@@ -828,6 +828,16 @@ Subledger integrity rules:
   journal. Prepaid, inventory or shareholder accounts are not checked
 - `settlements/{id}:replace` with `lines` takes gross, fee and net from the
   lines; send summary amounts only if they should be checked against them
+- link a settlement only to posted sales receipts that no other settlement has
+  settled (`SALES_RECEIPT_NOT_POSTED`, `SALES_RECEIPT_ALREADY_SETTLED`); to
+  move a receipt to another settlement, replace or reverse the settlement that
+  holds it first. A sales receipt a settlement has settled keeps its amount,
+  currency, exchange rate and payment account; to change those, replace or
+  reverse the settlement first
+- a settlement matched to a bank statement line keeps that line's amount as its
+  net payout when replaced (`SETTLEMENT_BANK_MATCH_NOT_KEPT`); to record a
+  different payout, unmatch the line first (`bank-lines/{id}:unmatch`), then
+  replace the settlement and match again
 - a statement line in the book's currency matches an entry by its
   book-currency amount whatever the document's currency (a USD receipt
   deposited to a CAD bank matches the CAD the bank credited); a line in another
@@ -840,6 +850,11 @@ Subledger integrity rules:
   or payments through an account whose statement is in the book's currency
   stay at what they posted; preview rows with `basis: posted_amounts` reverse
   earlier revaluation of money the bank converted
+- reverse FX remeasurement runs latest first
+  (`FX_REMEASUREMENT_REVERSE_OUT_OF_ORDER`). Remeasurement posts to account
+  7999, which must be the active FX gain/loss account
+  (`FX_GAIN_LOSS_ACCOUNT_INVALID`); if 7999 is used for something else, ask
+  the person before recoding accounts
 - funds held in another currency than the book's (a USD sale in Undeposited
   Funds or a processor clearing account, a EUR bank account) move in their own
   currency; Vibooks relieves the account at what it carries them at and books
@@ -1626,6 +1641,10 @@ Subledger integrity rules:
   reclassifications, opening stock corrections, or other true exceptions; do
   not split normal buy/sell activity into both a source document and a second
   manual inventory movement
+- an inventory movement needs an open period on its posting date even when its
+  value rounds to zero; a movement on an item whose stored value cannot cover
+  it is refused with `INVENTORY_VALUE_UNAVAILABLE` (review the item's value
+  with the person before adjusting it)
 - inventory movements belong to the workflow that recorded them; each
   movement's `source_type` says which. Reverse a movement with
   `inventory-adjustments/{id}:reverse` only when `source_type` is
