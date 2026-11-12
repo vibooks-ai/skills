@@ -121,6 +121,25 @@
   `entries/{entry_id}:reverse`, set `reversal_date` instead; if the
   workflow-specific date is optional and omitted, Vibooks defaults it to
   today
+- a closed period locks every date before it, even a period that still shows
+  open; a posting dated before it is refused with `PERIOD_CLOSED` naming the
+  closed period. Reopen periods from the latest back
+  (`PERIOD_REOPEN_OUT_OF_ORDER` otherwise) before posting a back-dated
+  correction
+- `assignment_date` must be on or after the receipt or payment date and every
+  invoice, bill or opening balance it settles; a replacement invoice or bill's
+  `issue_date` may not be later than the earliest receipt, payment or
+  vendor-credit application or credit note still on the document
+  (`DOCUMENT_DATE_AFTER_SETTLEMENT`); unapply first or keep the date
+- to move a document to its real date while its original period is open,
+  replace it with the new document date and omit `posting_date`: the original
+  is reversed on its own date and the replacement posts on the new date. Send
+  `posting_date` only to book a correction in a later period on purpose
+- `REVERSAL_OF_A_REVERSAL` and `DOCUMENT_ENTRY_REVERSED_WHILE_LIVE` review
+  findings are read-only: do not reverse the re-posting (it is refused); show
+  the person the owning document and propose a manual journal entry in an open
+  period with the first reversal's lines and identical `tax_code_id` and
+  `tax_detail`; receivables or payables lines need their accountant
 - a reversal entry (one with `reverses_entry_id`, or `source_type`
   `reversal`) cannot itself be reversed: generic `entries/{entry_id}:reverse`
   refuses it with `ENTRY_REVERSE_REVERSAL_NOT_ALLOWED`. To undo a mistaken
@@ -412,6 +431,9 @@ correction.
 
 ## Recurring Bookkeeping
 
+- on a Strict book, a recurring journal template set to post creates a draft
+  marked `approval_required`; request an `entry.post` approval for that draft
+  from another person, then post it with `entries/{id}:post` and `approval_id`
 - before disposing of a fixed asset (`fixed-assets/{asset_id}:dispose`),
   depreciate it with `:depreciate` through the month before the disposal date;
   depreciating the disposal's own month is optional. A disposal is refused
