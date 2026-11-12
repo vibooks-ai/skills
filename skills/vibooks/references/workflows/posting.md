@@ -1715,7 +1715,9 @@ Subledger integrity rules:
   component and a self-assessed liability component (`settlement_effect:
   none`), and set `tax_claimable_ratio` for the share used in commercial
   activities; the return reports the full self-assessed tax and only the
-  claimable ITC, so never post the self-assessment by hand
+  claimable ITC, so never post the self-assessment by hand. In Canada, an
+  imported service acquired for use exclusively in commercial activities needs
+  no self-assessment, so do not give it a reverse-charge tax code
 - if a transaction is partially settled, keep the remaining open amount in the
   subledger instead of forcing full settlement
 - use inventory adjustments only for stock counts, shrinkage, spoilage,

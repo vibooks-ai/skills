@@ -638,11 +638,13 @@ Before closing a period:
    account whose report category is `revenue`, `sales` or `operating_revenue`
    always counts as operating revenue. `gross_profit` = `total_income` −
    `total_cost_of_sales`; `net_income` = `total_income` +
-   `total_other_income` − `total_expenses`. In the cash flow statement, cash
-   recorded by an opening balance dated inside the period is part of opening
-   cash, not a flow. The tax summary's per-document breakdown also lists each
-   reversal of a voided, cancelled or replaced document, on the reversal's
-   date with negated amounts, so its rows add up to the totals. Its `previous` amounts cover the range in
+   `total_other_income` − `total_expenses`. An opening balance entered with a
+   date inside a cash flow or equity rollforward period appears on its own
+   line (opening balances entered in the period), not as a financing inflow or
+   an owner movement. The tax summary's per-document breakdown lists each
+   document's current lines, the original lines a replacement superseded, and
+   every reversal of a voided, cancelled or replaced document, each on its own
+   entry's date (a reversal negated), so the rows add up to the totals. Its `previous` amounts cover the range in
    `previous_period` (`date_from`, `date_to`): a month, quarter or fiscal year
    is compared with the previous one of the same shape, any other range with
    the same number of days just before it. Name that range when you quote a
