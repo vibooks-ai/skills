@@ -930,8 +930,31 @@ Subledger integrity rules:
   successor employee payroll profile through the payroll-profile API. The
   server atomically closes the unique predecessor on the prior calendar day and
   keeps historical selection intact. Never overwrite the earlier profile or
-  patch its dates directly; same-start, future, or ambiguous overlaps fail
-  closed and require reviewing the retained profile timeline
+  patch its dates directly; future or ambiguous overlaps fail closed and
+  require reviewing the retained profile timeline
+- a version with the same `effective_from` as an existing version of that
+  employee replaces it, but only when no payroll used it (no payroll run, run
+  generation, statutory dependency or pay statement names it). The response
+  names the replaced version in `replaced_profile_id`, and an omitted
+  `effective_to` keeps the replaced version's end. A version a payroll used is
+  refused with `PAYROLL_PROFILE_VERSION_USED`: correct it with a version
+  starting the next day. Recalculate after a replacement: a draft built on the
+  replaced version gets `PAYROLL_PROFILE_CHANGED` at post
+- the Quebec Health Services Fund rate is one rate per employer. The Quebec
+  profiles of active employees in effect on a pay date must state the same
+  `quebec_hsf_employer_type` and `quebec_hsf_total_payroll` (the employer's
+  total payroll including associated employers); otherwise calculation and
+  every post (single, batch, replace, correction) fail with
+  `PAYROLL_QUEBEC_HSF_EMPLOYER_INPUTS_INCONSISTENT`, naming each employee,
+  profile and start. Give the employer's values to a version in effect on the
+  pay date (append one after that profile's start, or use the same start for a
+  version no payroll used). If a posted payroll used a version with wrong
+  values, start that employee's correction the next day and review that
+  payroll's HSF with the person's accountant; align the other employees to a
+  used version only when its values are the employer's. To change the estimate
+  during the year, append a version for every Quebec employee from the same
+  date. On a new Quebec profile, omit both fields to inherit the employer's
+  values; send them when no other Quebec profile is in effect on that date
 - before an ordinary Canadian payroll post, read
   `/v1/books/{book_id}/payroll-rule-readiness`. Vibooks runs the same idempotent
   check automatically when Payroll opens and before calculation, batch creation,
@@ -1305,7 +1328,21 @@ Subledger integrity rules:
   reason, correct the run, then preview the period again and prepare it from the
   fresh preview fingerprint; the new preparation continues the cancelled
   record's lineage as its next revision. A current prepared record still
-  refuses a second preparation with `PAYROLL_REMITTANCE_PERIOD_EXISTS`. Do not substitute an installed
+  refuses a second preparation with `PAYROLL_REMITTANCE_PERIOD_EXISTS`.
+  Posting, batch posting or replacing a run whose pay date falls in the period
+  of a prepared or paid remittance (CRA, or Revenu Québec for a Quebec
+  employee) is refused with `PAYROLL_REMITTANCE_PERIOD_ALREADY_PREPARED` or
+  `PAYROLL_REMITTANCE_PERIOD_ALREADY_PAID`, naming the remittance: withdraw
+  each recorded payment (`:withdrawPayment`), cancel the remittance
+  (`:cancel`), post the run, prepare the period again (preview, then create),
+  then record the payment already made plus the shortage remitted to the
+  authority. Reversing or replacing a payroll run also reverses the
+  vacation-pay payments that settled its vacation payout in the same step
+  (`vacation_payment_reversals`); do not reverse them separately. After a
+  replace or statutory correction, if `vacation_payout_relink.required` is
+  true, link a new vacation payment to one of
+  `replacement_vacation_pay_component_ids`; when false, the reversed amounts
+  stay owed. Do not substitute an installed
   monthly or quarterly calendar for an unsupported accelerated, weekly, or
   twice-monthly obligation, and do not claim authority receipt from the Vibooks
   record alone
