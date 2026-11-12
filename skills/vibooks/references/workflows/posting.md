@@ -805,23 +805,29 @@ Subledger integrity rules:
   `receipt`; left unapplied, it is the customer's deposit. Record money from a
   supplier as a vendor refund or payment
 - a deposit, an entry created from a statement line, or a settlement may take
-  out of Undeposited Funds or a processor clearing account only what it holds
-  on its date and since. `BANK_DEPOSIT_EXCEEDS_HELD_FUNDS` / `FUNDS_EXCEED_HELD`
-  means the receipts were already deposited (find the earlier deposit and
-  reverse the duplicate) or the receipt is not recorded yet (record it first);
-  never work around it with a manual journal
+  out of an account that holds received payments (Undeposited Funds, a
+  clearing account, or any account receipts are paid into) only what it holds
+  from its date onward. `BANK_DEPOSIT_EXCEEDS_HELD_FUNDS` / `FUNDS_EXCEED_HELD`
+  means the payments were already deposited (find the earlier deposit in
+  `bank-deposits` and reverse the duplicate) or the receipt is not recorded
+  yet (record it first). When the message says the account is below zero,
+  open the bookkeeping review (`RECEIVED_PAYMENTS_ACCOUNT_BELOW_ZERO`) and
+  reverse the duplicate deposit first. Never work around it with a manual
+  journal. Prepaid, inventory or shareholder accounts are not checked
 - `settlements/{id}:replace` with `lines` takes gross, fee and net from the
   lines; send summary amounts only if they should be checked against them
 - a statement line in the book's currency matches an entry by its
   book-currency amount whatever the document's currency (a USD receipt
   deposited to a CAD bank matches the CAD the bank credited); a line in another
-  currency matches only entry lines in that currency
+  currency matches only entry lines in that currency. FX remeasurement entries
+  are never bank activity and cannot be matched (`ENTRY_NOT_BANK_ACTIVITY`)
 - FX runs revalue a bank or card account only in the currencies of its
-  imported statement lines (without a statement, all of its currencies);
-  foreign receipts or payments through an account whose statement is in the
-  book's currency stay at what they posted, and preview rows with
-  `basis: posted_amounts` reverse earlier revaluation. Import the statement
-  before the first FX run on such an account
+  imported statement lines; an account with no imported statement is still
+  revalued in every currency on it, so import the statement before the first
+  FX run on an operating bank that received foreign receipts. Foreign receipts
+  or payments through an account whose statement is in the book's currency
+  stay at what they posted; preview rows with `basis: posted_amounts` reverse
+  earlier revaluation of money the bank converted
 - funds held in another currency than the book's (a USD sale in Undeposited
   Funds or a processor clearing account, a EUR bank account) move in their own
   currency; Vibooks relieves the account at what it carries them at and books
