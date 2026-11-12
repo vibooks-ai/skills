@@ -855,6 +855,36 @@ Subledger integrity rules:
   7999, which must be the active FX gain/loss account
   (`FX_GAIN_LOSS_ACCOUNT_INVALID`); if 7999 is used for something else, ask
   the person before recoding accounts
+- date an FX remeasurement run on or after the latest standing run
+  (`FX_REMEASUREMENT_OUT_OF_ORDER`); to measure an earlier date, reverse the
+  later run first
+- an account's statement role, receivables/payables role and AR/AP report
+  category are fixed once it has entries or statement lines
+  (`ACCOUNT_KIND_LOCKED`); to use another role, create a new account and move
+  the balance with a journal entry
+- if cancelling, replacing or reversing a receipt is refused because a deposit
+  already took that money (`RECEIVED_PAYMENTS_ALREADY_DEPOSITED`), choose by
+  what happened: if the deposit is wrong, reverse or correct the deposit first,
+  then change the receipt; if the money really was deposited and the bank
+  later returned it (a bounced cheque or a reversed payment), leave the receipt
+  and the deposit as they are and record the return from the bank statement
+  line (for a customer receipt, unapply it to reopen the invoice, then record a
+  customer refund paid from the bank account)
+- to correct an old deposit that cleared foreign money in the book currency,
+  use one journal entry or two (for example through a suspense account): put
+  the book-currency amount back on the clearing account and take the foreign
+  money out in its own currency
+- record the sales receipts a payout covers before recording the settlement;
+  settlement links flagged in the bookkeeping review are fixed by replacing the
+  settlement without that sales receipt, or by reversing it
+- paying a foreign credit card clears the card at its carried amount, also
+  when the bank converted the money or you pay more than the card owes; only
+  the amount above the balance is recorded at the payment's rate. Settlements,
+  deposits and transfers report the realised gain or loss in
+  `exchange_difference`
+- after unmatching, ignoring or restoring a statement line in a completed
+  reconciliation, check `warnings` for `RECONCILIATION_NEEDS_REVIEW` and
+  reconcile the account again
 - funds held in another currency than the book's (a USD sale in Undeposited
   Funds or a processor clearing account, a EUR bank account) move in their own
   currency; Vibooks relieves the account at what it carries them at and books
