@@ -346,3 +346,17 @@ When tax registration or tax handling changes later:
 - when the new policy omits `effective_to`, Vibooks automatically ends the
   previously effective policy on the prior day
 - do not leave overlapping policy ranges in place
+- a new policy version must keep the book's `functional_currency` and
+  `posting_scale` once the book has any accounting activity; Vibooks refuses a
+  change with `POLICY_FUNCTIONAL_TERMS_LOCKED` because it does not translate
+  balances at the date of a functional-currency change. Change other terms
+  (for example `tax_mode` or `reporting_scale`) in the new version and copy
+  those two from the current one. If the business truly changed its
+  functional currency, stop and refer the person to their accountant
+- `effective_from` must not fall in, and the version's range must not reach,
+  a closed accounting period (`PERIOD_CLOSED`); use a later date or have the
+  person reopen the period first. The same applies to `PATCH policies:effective`
+- a `document_consistency_review` finding `POLICY_FUNCTIONAL_TERMS_CHANGED`
+  means an earlier version changed the book's currency or posting scale
+  between posted entries; never rewrite entries to fix it, report it for
+  accountant review
