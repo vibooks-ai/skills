@@ -1722,6 +1722,12 @@ Subledger integrity rules:
   reclassifications, opening stock corrections, or other true exceptions; do
   not split normal buy/sell activity into both a source document and a second
   manual inventory movement
+- inventory movements cannot be removed with batch delete; reverse a movement
+  with `inventory-adjustments/{adjustment_id}:reverse`, which restores its
+  quantity and value together. Deleting a draft journal entry with batch
+  delete also deletes its lines and attachment links and withdraws the
+  approvals requested to post it; request a new approval for a replacement
+  draft
 - an inventory movement needs an open period on its posting date even when its
   value rounds to zero; a movement on an item whose stored value cannot cover
   it is refused with `INVENTORY_VALUE_UNAVAILABLE` (review the item's value
