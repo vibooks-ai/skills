@@ -242,6 +242,22 @@ Rules:
   corrections of those returns, outside the current form.
   `settlement_amount` (`net_tax` plus `self_assessed_tax` plus
   `adjustments_total`) is what the filing settles
+- to correct a filed return in Vibooks, reverse its filing with
+  `tax-returns/{tax_return_id}:reverse` (`reason` required; `reversal_date`
+  applies when the filing posted an entry and defaults to today); a nil return
+  or a filing that posted no entry is reversed the same way and posts nothing,
+  and the reversal needs the same go-ahead or approval as any reversal. Reverse
+  later returns first if the period will be filed again, then `:refresh` and
+  `:file` it again with its original `filing_date`. Reverse a standalone tax
+  posting run with `tax-postings/{run_id}:reverse`; a filing's run is reversed
+  from its return
+- a return's `posting_date` and `filing_date` must be dates on or after
+  `period_end` (a return is filed once its period has ended); a tax posting
+  run's `posting_date` must be on or after its `as_of`
+- record the sale of capital property used in the business (equipment,
+  vehicles) with the GST/HST code on the credited asset line (Dr bank, Cr asset
+  [code], Cr tax payable); Vibooks reports it as tax collected (line 103). Do
+  not route it through a revenue account to make it count as a sale
 - filing moves the reported tax out of the payable and recoverable tax
   accounts into the settlement account (`offset_account_id`), which then holds
   the net owing to or refundable from the authority. Filing records what is
