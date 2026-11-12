@@ -585,7 +585,11 @@ Outstanding-item rules:
   earlier version completed without the statement's balance) is not evidence
   that the account is reconciled; create a new reconciliation for that
   statement date with the statement's ending balance, and never edit or delete
-  the old one
+  the old one. Tasks lists each account whose latest completed reconciliation
+  needs review, until a later reconciliation agrees. When the reason is a
+  statement in another currency, Vibooks cannot reconcile it again yet: ask
+  the person's accountant to compare the statement's ending balance with the
+  account instead
 
 Statement-account review rule:
 
