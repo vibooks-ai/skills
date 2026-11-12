@@ -722,6 +722,26 @@ Subledger integrity rules:
   automatically and add the required COGS versus inventory support lines
 - inventory item lines on bills and expenses receive stock automatically into
   inventory instead of requiring a separate inventory receipt or adjustment
+- manual inventory activity (`items/{item_id}:receive`, `:issue`, `:adjust`,
+  `:revalue`) is for stock no document moves: counts, spoilage, internal use,
+  write-downs. Stock leaves at the item's average cost: never send `unit_cost`
+  on `:issue` or a negative `:adjust` (another value is refused with
+  `INVENTORY_OUTBOUND_UNIT_COST_NOT_ALLOWED`); use `:revalue` to change what
+  stock is carried at. Taking the whole quantity relieves the whole value
+- every inventory movement, manual or on a document, is costed from the item's
+  stock on its own date, and an issue or sale needs that stock on its date and
+  every later date (`INVENTORY_QUANTITY_UNAVAILABLE` names the date). Later
+  movements are not recosted, so record purchases before back-dated sales
+  where the evidence allows. A `:revalue` cannot be dated before the item's
+  latest movement (`INVENTORY_REVALUE_BEFORE_LATEST_MOVEMENT`)
+- leave `offset_account_id` out unless evidence names another account: a count
+  gain or loss and a revaluation in either direction offset 5105 Inventory
+  Adjustment Expense; an issue relieves to the item's COGS account; a manual
+  receive credits 2205 Inventory Clearing (prefer a purchase receipt or bill)
+- change an Item's `inventory_account_id` only while it holds no stock
+  (`INVENTORY_ACCOUNT_CHANGE_WITH_STOCK`); to move stock to another inventory
+  account, `:adjust` it out, change the account, then `:adjust` it back in at
+  the same `unit_cost`
 - do not use purchase receipts for same-day billed purchases; use bills or
   expenses directly when the supplier tax document is already available
 - a cancelled vendor credit has `unapplied_amount` "0.00" and cannot be
