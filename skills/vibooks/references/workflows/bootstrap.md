@@ -346,17 +346,19 @@ When tax registration or tax handling changes later:
 - when the new policy omits `effective_to`, Vibooks automatically ends the
   previously effective policy on the prior day
 - do not leave overlapping policy ranges in place
-- a new policy version must keep the book's `functional_currency` and
-  `posting_scale` once the book has any accounting activity; Vibooks refuses a
-  change with `POLICY_FUNCTIONAL_TERMS_LOCKED` because it does not translate
-  balances at the date of a functional-currency change. Change other terms
-  (for example `tax_mode` or `reporting_scale`) in the new version and copy
-  those two from the current one. If the business truly changed its
-  functional currency, stop and refer the person to their accountant
+- every policy version of a book keeps the same `functional_currency` and
+  `posting_scale`; Vibooks refuses a version that differs from the versions
+  before and after it (`POLICY_FUNCTIONAL_TERMS_LOCKED`), with or without
+  activity, because it does not translate balances at the date of a change.
+  Copy both from the current version (send `posting_scale` explicitly when
+  sending `scale`). A book with a single version corrects its currency with
+  `PATCH policies:effective` before any activity. If the business truly
+  changed its functional currency, stop and refer the person to their
+  accountant
 - `effective_from` must not fall in, and the version's range must not reach,
-  a closed accounting period (`PERIOD_CLOSED`); use a later date or have the
-  person reopen the period first. The same applies to `PATCH policies:effective`
-- a `document_consistency_review` finding `POLICY_FUNCTIONAL_TERMS_CHANGED`
-  means an earlier version changed the book's currency or posting scale
-  between posted entries; never rewrite entries to fix it, report it for
-  accountant review
+  a closed period (`PERIOD_CLOSED`); `PATCH policies:effective` is refused
+  while any period of the fiscal year is closed. Use a later date or have the
+  person reopen the period first
+- a `policy_terms_review` task (`POLICY_FUNCTIONAL_TERMS_CHANGED`) means the
+  book's entries lie under two currencies or posting scales; never rewrite
+  entries to fix it, report it for accountant review
