@@ -1161,7 +1161,12 @@ Subledger integrity rules:
   A corrected confirmation uses `:correctReference` and does not rewrite the
   journal. Reverse or replace a mistaken recorded payment only through
   `:withdrawPayment` or `:replacePayment` so the original fact, reversal entry,
-  and successor stay in the append-only history. Do not substitute an installed
+  and successor stay in the append-only history. To correct a payroll run that
+  a prepared, unpaid remittance reports, call `:cancel` on the remittance with a
+  reason, correct the run, then preview the period again and prepare it from the
+  fresh preview fingerprint; the new preparation continues the cancelled
+  record's lineage as its next revision. A current prepared record still
+  refuses a second preparation with `PAYROLL_REMITTANCE_PERIOD_EXISTS`. Do not substitute an installed
   monthly or quarterly calendar for an unsupported accelerated, weekly, or
   twice-monthly obligation, and do not claim authority receipt from the Vibooks
   record alone
@@ -1464,6 +1469,12 @@ Subledger integrity rules:
   until a complete append-only `legacy_run_attestation` links the posted run to
   retained source records and supplies every applicable employee and employer amount;
   never overwrite either the retained snapshot or attestation for later changes;
+  reversing or replacing an attested external run reverses its attestation in
+  the same transaction (listed in the response's `legacy_attestation_reversals`).
+  An attestation counts toward YTD, T4 and remittances only while its run is
+  posted, still external and not replaced since it was recorded; after
+  replacing a run with a corrected external register, attest the corrected
+  register before automatic calculation, slips or remittances use it;
   a restore needs the person's go-ahead and the preview's phrase (see Backup,
   Restore And Deletion in `references/install-access.md`)
 - when purchase-side tax is only partly claimable, keep the statutory
