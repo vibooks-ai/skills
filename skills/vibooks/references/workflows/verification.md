@@ -599,7 +599,12 @@ Before closing a period:
 
 1. run trial balance
 2. run balance sheet
-3. run income statement
+3. run income statement; its `previous` amounts cover the range in
+   `previous_period` (`date_from`, `date_to`): a month, quarter or fiscal year
+   is compared with the previous one of the same shape, any other range with
+   the same number of days just before it. Name that range when you quote a
+   comparison; to compare with another period (for example the same month
+   last year), request that range as its own report
 4. run general ledger for review; `reports/general-ledger` accepts `search`
    (account code or name, description, document number, entry, date, amount)
    and `account_id`, applied before paging: use them instead of paging through

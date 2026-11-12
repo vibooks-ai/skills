@@ -412,6 +412,16 @@ correction.
 
 ## Recurring Bookkeeping
 
+- before disposing of a fixed asset (`fixed-assets/{asset_id}:dispose`),
+  depreciate it with `:depreciate` through the month before the disposal date;
+  depreciating the disposal's own month is optional. A disposal is refused
+  before the acquisition date (`FIXED_ASSET_DISPOSAL_BEFORE_ACQUISITION`), while
+  months are left to depreciate (`FIXED_ASSET_DEPRECIATION_INCOMPLETE`; its
+  message gives the `months` and `as_of` to send), or when depreciation is
+  posted for a month after the disposal
+  (`FIXED_ASSET_DISPOSAL_BEFORE_DEPRECIATION`; reverse those runs with
+  `fixed-asset-runs/{run_id}:reverse`, latest first, then dispose). Never adjust
+  accumulated depreciation with a manual journal instead
 - create recurring templates for activity that repeats on a schedule and should
   stay first-class, such as rent bills, subscription invoices, monthly
   depreciation journals, or standing accruals
