@@ -957,6 +957,17 @@ Subledger integrity rules:
 - a payroll run's `cash_account_id` must name an existing cash, bank or
   clearing account, or be `__auto__` for Operating Cash; an unknown account is
   refused with `ACCOUNT_NOT_FOUND`
+- a payroll correction (a replacement, or a new run for the same pay date
+  after a reversal) keeps the accounts the original run posted; choose a
+  payroll liability or expense account only for new payroll lines. To change
+  an existing payroll item's accounts, create a new version of the same item
+  code starting at the next pay period; it ends the old version and moves its
+  employees
+- read the `vacation_settlement_review` tasks for vacation pay still owed
+  after termination and vacation payouts not linked to the vacation records;
+  link actionable payouts with their `link_request`, in pay-date order per
+  employee; act on `reason_code`, never on the English text; items marked
+  needs review go to the person's accountant or wait for the step they name
 - payroll account fields (an employee's default liability, payroll item and
   run accounts, the split of an external register's withholdings, vacation pay
   accounts, employer insurance accounts, and a remittance's funding and
@@ -984,8 +995,18 @@ Subledger integrity rules:
   refused with `PAYROLL_PROFILE_VERSION_USED`: correct it with a version
   starting the next day. Recalculate after a replacement: a draft built on the
   replaced version gets `PAYROLL_PROFILE_CHANGED` at post
-- the Quebec Health Services Fund rate is one rate per employer. The Quebec
-  profiles of active employees in effect on a pay date must state the same
+- before setting up Quebec employees, record the employer's Health Services
+  Fund setting once (`POST /v1/books/{book_id}/payroll/quebec-hsf-settings`;
+  read it with `GET ...?on=<date>`). Ask for the employer's first year of HSF
+  liability; in the first two years send the total payroll it expects to pay
+  in the year, afterwards last year's RL-1 summary line 28. Start it on the
+  read's `earliest_allowed_start`, add a new version when the figure changes,
+  and never start one over payroll already paid. Under a setting, omit
+  `quebec_hsf_employer_type` and `quebec_hsf_total_payroll` from profiles and
+  calculations
+- where no employer setting covers a date, the Quebec Health Services Fund
+  rate is still one rate per employer: the Quebec profiles of active
+  employees in effect on a pay date must state the same
   `quebec_hsf_employer_type` and `quebec_hsf_total_payroll` (the employer's
   total payroll including associated employers); otherwise calculation and
   every post (single, batch, replace, correction) fail with
