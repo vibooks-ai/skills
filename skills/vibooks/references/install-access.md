@@ -741,6 +741,14 @@ Approvals above):
 Run the preview, show the person the result and ask; then apply with their
 words as `reason` and the preview's `confirmation_phrase` only if their reply
 contains it: preview → phrase → apply. Vibooks always keeps the newest backup.
+Before permanently deleting a Book, read the preview's `safety_copy`. When it
+is true (the desktop app's local Core), Vibooks first saves a safety copy of
+the whole workspace, named in the response's `guard_backup_path` and listed as
+backup kind `delete_guard`; restoring it returns every Book to the moment
+before the delete, so later changes to other Books are lost (tell the person
+before restoring), and only backup cleanup removes it. When `safety_copy` is
+false or missing (the cloud service), no copy is kept and the deleted Book
+cannot be recovered; say so before confirming.
 Confirming records of a Book imported by an older version also needs the
 person's go-ahead (see `references/workflows/verification.md`).
 

@@ -630,8 +630,15 @@ Statement-balance direction rules:
 Before closing a period:
 
 1. run trial balance
-2. run balance sheet
-3. run income statement; its `previous` amounts cover the range in
+2. run balance sheet; it lists asset, liability and equity accounts only, and
+   current earnings reach it through the `retained_earnings` line
+3. run income statement. `total_income` is operating revenue (always present,
+   0.00 when there is none); interest, FX gains and other non-operating income
+   are in `other_income` / `total_other_income` after operating expenses. An
+   account whose report category is `revenue`, `sales` or `operating_revenue`
+   always counts as operating revenue. `gross_profit` = `total_income` −
+   `total_cost_of_sales`; `net_income` = `total_income` +
+   `total_other_income` − `total_expenses`. Its `previous` amounts cover the range in
    `previous_period` (`date_from`, `date_to`): a month, quarter or fiscal year
    is compared with the previous one of the same shape, any other range with
    the same number of days just before it. Name that range when you quote a
