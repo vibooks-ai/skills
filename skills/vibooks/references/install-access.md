@@ -555,7 +555,16 @@ applying payments, imports, previews, reads and setup.
   their go-ahead and which need another person. Each operation lists its
   `class` (`routine`, `needs_confirmation` or `second_person`),
   `class_if_light`, `confirmation_phrase` and `caller_has_authority`; the read
-  also lists `other_approvers` and `lowering`
+  also lists `other_approvers` and `lowering`. An operation's
+  `additional_approvals` names further approvals it consumes (an employer
+  insurance correction also needs the reversal of the original posting,
+  named by `command.facts.reversal_approval_id`), so read it as well as
+  `class`
+- voiding, cancelling or replacing a document, replacing a payroll run or
+  settlement, and withdrawing or replacing a remittance payment consume an
+  approved `entry.reverse` request for the document's posted entry on
+  Standard and Strict: create it with the exact request body minus
+  `approval_id`, have another person approve it, then send `approval_id`
 - before a step that needs confirmation, ask in one sentence first and send
   the person's own words as `reason`
 - for a step with a phrase, show the person the preview and send the phrase

@@ -329,7 +329,10 @@ Recommended defaults for a normal small business:
   `invoice_rate` only when the official jurisdiction workflow or accountant-
   approved policy requires invoice/rate-level tax rounding, such as Japanese
   qualified-invoice consumption-tax books
-- `year_close_mode`: `closing_entries`
+- `year_close_mode`: `report_time_rollforward` — Vibooks closes each fiscal
+  year at report time and the balance sheet carries earlier years' earnings in
+  Retained Earnings; do not post closing entries (a hand-posted closing entry
+  would zero that year's income statement)
 - `tax_mode`: `none` unless the user explicitly wants tax-coded bookkeeping
 
 Do not treat UI display formatting as a substitute for posting precision. For

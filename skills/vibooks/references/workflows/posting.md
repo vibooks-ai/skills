@@ -495,8 +495,20 @@ correction.
 - pause a recurring template when the business event has stopped temporarily;
   patch the schedule when the cadence changed; resume only after the next
   remaining occurrence is correct
-- for recurring journal templates, keep `source_type` business-meaningful and
-  prefer a stable `source_ref_prefix` so generated entries remain auditable
+- a manual journal entry's `source_type` is your own label (`manual`,
+  `journal`, `adjustment`, `accrual`). Never use a type a workflow records
+  (`opening_balance`, `reversal`, `invoice`, `bill`, `receipt`, `payment`,
+  `credit_note`, `expense`, `sales_receipt`, `purchase_receipt`,
+  `vendor_credit`, refunds, `settlement`, `transfer`, `bank_deposit`,
+  `bank_line`, `inventory_adjustment`, `recognition_schedule`, `tax_posting`,
+  `fx_remeasurement`, `payroll` or any `payroll_*`, `vacation_pay*` or
+  `fixed_asset_*` type, in any letter case): it is refused with
+  `VALIDATION_FAILED` on `source_type`. Use the workflow instead (opening
+  balances through `opening-balances`)
+- for recurring journal templates the same labels apply; prefer a stable
+  `source_ref_prefix` so generated entries remain auditable. When `runDue`
+  skips a template because of its `source_type`, PATCH the template's
+  `source_type` to one of your own labels
 
 ## Customer-Facing Document Templates
 
@@ -1593,6 +1605,8 @@ Subledger integrity rules:
   posted, still external and not replaced since it was recorded; after
   replacing a run with a corrected external register, attest the corrected
   register before automatic calculation, slips or remittances use it;
+  date a payroll history adjustment's reversal on or after the adjustment's
+  `effective_date`, in the same tax year;
   a restore needs the person's go-ahead and the preview's phrase (see Backup,
   Restore And Deletion in `references/install-access.md`)
 - when purchase-side tax is only partly claimable, keep the statutory
