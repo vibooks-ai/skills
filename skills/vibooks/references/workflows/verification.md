@@ -244,20 +244,32 @@ Rules:
   `adjustments_total`) is what the filing settles
 - to correct a filed return in Vibooks, reverse its filing with
   `tax-returns/{tax_return_id}:reverse` (`reason` required; `reversal_date`
-  applies when the filing posted an entry and defaults to today); a nil return
-  or a filing that posted no entry is reversed the same way and posts nothing,
-  and the reversal needs the same go-ahead or approval as any reversal. Reverse
-  later returns first if the period will be filed again, then `:refresh` and
-  `:file` it again with its original `filing_date`. Reverse a standalone tax
-  posting run with `tax-postings/{run_id}:reverse`; a filing's run is reversed
+  applies when the filing posted an entry and defaults to today). It needs the
+  `tax_return.reverse` approval at the book's level whether or not anything
+  posts: Light approves it as you confirm; on Standard or Strict request it
+  with `POST /approvals` (action `tax_return.reverse`, target the return,
+  request_payload the `:reverse` body without `approval_id`) and send its
+  `approval_id`. A nil return or a filing that posted no entry is reversed the
+  same way and posts nothing. Do not reverse a filed return's filing entry
+  with `entries/{id}:reverse` (refused, `ENTRY_REVERSE_USE_TAX_RETURN`).
+  Reverse later returns first if the period will be filed again, then
+  `:refresh` and `:file` it again with its original `filing_date`
+- reverse a standalone tax posting run with `tax-postings/{run_id}:reverse`
+  (approval `tax_posting.reverse`, target the run); a filing's run is reversed
   from its return
 - a return's `posting_date` and `filing_date` must be dates on or after
-  `period_end` (a return is filed once its period has ended); a tax posting
-  run's `posting_date` must be on or after its `as_of`
+  `period_end`; a tax posting run's `posting_date` must be on or after its
+  `as_of`
 - record the sale of capital property used in the business (equipment,
-  vehicles) with the GST/HST code on the credited asset line (Dr bank, Cr asset
-  [code], Cr tax payable); Vibooks reports it as tax collected (line 103). Do
-  not route it through a revenue account to make it count as a sale
+  vehicles) with the GST/HST code on the credited asset line and the tax
+  credited to GST/HST payable (Dr bank, Cr asset [code], Cr tax payable);
+  Vibooks reports it as tax collected (line 103). A supplier's refund on such
+  property credits the asset [code] and GST/HST recoverable, and reduces input
+  tax credits (line 106)
+- when a return filed before 1.6.3 shows `side_reclassified`, tell the person
+  to correct that return with the CRA (add the amount to line 103 and to line
+  106; net zero) and post a journal moving the amount from GST/HST payable to
+  GST/HST recoverable; later returns do not report it again
 - filing moves the reported tax out of the payable and recoverable tax
   accounts into the settlement account (`offset_account_id`), which then holds
   the net owing to or refundable from the authority. Filing records what is
