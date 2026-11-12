@@ -1470,6 +1470,13 @@ Subledger integrity rules:
   `tax_code_id` on the purchase line and set `tax_claimable_ratio` between `0`
   and `1`; Vibooks will keep the non-claimable portion inside the business
   line and only carry the claimable portion into tax returns
+- for imported services or other purchases the supplier did not tax (reverse
+  charge), code the purchase line with a tax code whose
+  `purchase_rule.treatment` is `reverse_charge`, with an input-tax asset
+  component and a self-assessed liability component (`settlement_effect:
+  none`), and set `tax_claimable_ratio` for the share used in commercial
+  activities; the return reports the full self-assessed tax and only the
+  claimable ITC, so never post the self-assessment by hand
 - if a transaction is partially settled, keep the remaining open amount in the
   subledger instead of forcing full settlement
 - use inventory adjustments only for stock counts, shrinkage, spoilage,

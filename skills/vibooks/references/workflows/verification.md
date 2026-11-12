@@ -111,6 +111,10 @@ The summary exposes, per tax code:
 - `purchase_base_total` and `purchase_tax_total` for claimable input-tax
   activity
 - `net_tax` as sales tax less claimable purchase tax
+- `self_assessed_tax_total` for tax self-assessed on reverse-charge purchases
+  (line 405 of a GST/HST return), not part of `net_tax`
+- `tax_owing_total` as `net_tax` plus `self_assessed_tax_total`: the tax owing
+  (positive) or refundable (negative)
 - `source_currency`, `scale`, `posting_scale`, `reporting_scale`, and
   `calculation_scale` from the effective book policy when available
 - `invoice_rate_groups` for source-document, per-tax-code review of
@@ -230,11 +234,14 @@ Rules:
   `adjustments`, `net_tax` and `settlement_amount` with the person before
   filing (`tax-returns/{id}:file`), and file only once the period data is
   complete and the person says to file it; send their words as `reason`
-- `net_tax` is exactly the net tax to enter on the form. `adjustments`
-  (`prior_report_correction`, `late_tax_collected`) correct earlier returns:
-  report them as corrections of those returns, outside the current form.
-  `settlement_amount` (`net_tax` plus `adjustments_total`) is what the filing
-  settles
+- `net_tax` is exactly the net tax to enter on the form (line 109 of a
+  GST/HST return). `self_assessed` rows total `self_assessed_tax`, the tax
+  self-assessed on reverse-charge purchases (line 405), reported outside
+  `net_tax`. `adjustments` (`prior_report_correction`, `late_tax_collected`,
+  `late_tax_self_assessed`) correct earlier returns: report them as
+  corrections of those returns, outside the current form.
+  `settlement_amount` (`net_tax` plus `self_assessed_tax` plus
+  `adjustments_total`) is what the filing settles
 - filing moves the reported tax out of the payable and recoverable tax
   accounts into the settlement account (`offset_account_id`), which then holds
   the net owing to or refundable from the authority. Filing records what is
