@@ -927,6 +927,13 @@ Subledger integrity rules:
 - a payroll run's `cash_account_id` must name an existing cash, bank or
   clearing account, or be `__auto__` for Operating Cash; an unknown account is
   refused with `ACCOUNT_NOT_FOUND`
+- payroll account fields (an employee's default liability, payroll item and
+  run accounts, the split of an external register's withholdings, vacation pay
+  accounts, employer insurance accounts, and a remittance's funding and
+  authority credit accounts) never take Accounts Receivable, Accounts Payable,
+  Customer Deposits or Vendor Advances; use a payroll liability, expense, cash
+  or clearing account. A refusal names the field
+  (`CONTROL_ACCOUNT_DOCUMENT_REQUIRED`)
 - before any Canadian payroll calculation preview, show the live request
   schema's unsupported special-tax-situation list to the operator. Send
   `unsupported_tax_situations_confirmed_absent: true` only after the operator
