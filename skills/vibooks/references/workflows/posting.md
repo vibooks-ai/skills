@@ -479,6 +479,11 @@ correction.
 - use `:reverseLatest` on the recognition schedule when the latest release was
   posted on the wrong date or into the wrong period; do not correct those
   schedule-backed entries with generic entry reverse
+- a recurring invoice or bill template in another currency
+  (`needs_exchange_rate: true`) posts each occurrence at the rate of its date:
+  `runDue` skips it (`skipped[].reason: exchange_rate_required`) and leaves it
+  due; run it with `recurring-templates/{id}:run` and `exchange_rate` (book
+  currency per unit on the occurrence date), then run due templates again
 - use `post-v1-books-book-id-recurring-templates-run-due` to catch up missed
   scheduled work through an `as_of` date. Templates it could not run (an
   amount finer than its currency, or a line total that differs from quantity
@@ -799,6 +804,24 @@ Subledger integrity rules:
   (`CONTROL_ACCOUNT_DOCUMENT_REQUIRED`). Record money a customer paid as a
   `receipt`; left unapplied, it is the customer's deposit. Record money from a
   supplier as a vendor refund or payment
+- a deposit, an entry created from a statement line, or a settlement may take
+  out of Undeposited Funds or a processor clearing account only what it holds
+  on its date and since. `BANK_DEPOSIT_EXCEEDS_HELD_FUNDS` / `FUNDS_EXCEED_HELD`
+  means the receipts were already deposited (find the earlier deposit and
+  reverse the duplicate) or the receipt is not recorded yet (record it first);
+  never work around it with a manual journal
+- `settlements/{id}:replace` with `lines` takes gross, fee and net from the
+  lines; send summary amounts only if they should be checked against them
+- a statement line in the book's currency matches an entry by its
+  book-currency amount whatever the document's currency (a USD receipt
+  deposited to a CAD bank matches the CAD the bank credited); a line in another
+  currency matches only entry lines in that currency
+- FX runs revalue a bank or card account only in the currencies of its
+  imported statement lines (without a statement, all of its currencies);
+  foreign receipts or payments through an account whose statement is in the
+  book's currency stay at what they posted, and preview rows with
+  `basis: posted_amounts` reverse earlier revaluation. Import the statement
+  before the first FX run on such an account
 - funds held in another currency than the book's (a USD sale in Undeposited
   Funds or a processor clearing account, a EUR bank account) move in their own
   currency; Vibooks relieves the account at what it carries them at and books
@@ -1552,6 +1575,12 @@ Subledger integrity rules:
   until a complete append-only `legacy_run_attestation` links the posted run to
   retained source records and supplies every applicable employee and employer amount;
   never overwrite either the retained snapshot or attestation for later changes;
+  a `legacy_run_attestation` must agree with the covered run: each statutory
+  amount equals the run's component coded for it (`cpp`, `ei`,
+  `federal_income_tax`, `employer_cpp`…), and the employee and employer amounts
+  each total no more than `withholding_tax` and `employer_tax`, otherwise
+  `PAYROLL_LEGACY_ATTESTATION_RUN_MISMATCH`; on a summary external run every
+  `liability_allocations[i].account_id` must be an active liability account;
   reversing or replacing an attested external run reverses its attestation in
   the same transaction (listed in the response's `legacy_attestation_reversals`).
   An attestation counts toward YTD, T4 and remittances only while its run is
