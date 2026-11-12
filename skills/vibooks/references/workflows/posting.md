@@ -753,22 +753,49 @@ Subledger integrity rules:
   (`CONTROL_ACCOUNT_DOCUMENT_REQUIRED`). Record money a customer paid as a
   `receipt`; left unapplied, it is the customer's deposit. Record money from a
   supplier as a vendor refund or payment
-- for funds received in another currency (for example a USD sales receipt in
-  Undeposited Funds of a CAD book), always send that `currency`. If the bank
-  account holds that currency, send `exchange_rate` for the deposit date; if
-  the bank converted the funds, send `converted_amount`, the book-currency
-  amount on the bank statement, and no rate. Vibooks takes the funds out at
-  what they are carried at and books the realised exchange gain or loss
-  (`exchange_difference`). Deposit only what the account holds in that
-  currency (`BANK_DEPOSIT_EXCEEDS_HELD_FUNDS`); a deposit in the book's
-  currency that would take another currency's funds is refused with
-  `BANK_DEPOSIT_FOREIGN_FUNDS_CURRENCY_REQUIRED`, and the message names the
-  currency to send
+- funds held in another currency than the book's (a USD sale in Undeposited
+  Funds or a processor clearing account, a EUR bank account) move in their own
+  currency; Vibooks relieves the account at what it carries them at and books
+  the realised difference on 7999. Within the book's currency, `exchange_rate`
+  is 1 or left out
+  - `bank-deposits`: `currency` plus `exchange_rate` (bank account in that
+    currency) or `converted_amount` (what the bank credited in the book's
+    currency)
+  - `transfers`: `currency` (sent) and `amount`; when the receiving account
+    takes another currency, `to_currency` and `received_amount` from the
+    receiving bank's statement; `exchange_rate` (book currency per unit of the
+    received currency) only when the received currency is foreign and neither
+    side is the book's currency. A book-currency transfer is never refused
+    because a bank also holds another currency
+  - `bank-lines/{lineId}:create-entry`: `exchange_rate` for a line in another
+    currency; when the bank converted funds a clearing account holds (a USD
+    line clearing EUR from Undeposited Funds), `currency` and `funds_amount`
+    (the EUR amount). A foreign outflow line relieves the bank at carrying when
+    it holds those units. `:create-receipt` and `:create-payment` take
+    `exchange_rate` for a foreign line
+  - `settlements`: `currency` and `exchange_rate` of the payout; the clearing
+    line is relieved at carrying automatically
+  - a book-currency line that would take funds a clearing account (not a bank
+    or card account) holds in another currency is refused with
+    `FOREIGN_FUNDS_CURRENCY_REQUIRED` (`BANK_DEPOSIT_FOREIGN_FUNDS_CURRENCY_REQUIRED`
+    for deposits), naming the currency to send. `FOREIGN_FUNDS_EXCEED_HELD`
+    (`BANK_DEPOSIT_EXCEEDS_HELD_FUNDS`) means the account holds less of that
+    currency than requested: record the missing receipt first.
+    `FOREIGN_FUNDS_ALREADY_CLEARED` (`BANK_DEPOSIT_FUNDS_ALREADY_DEPOSITED`)
+    points to an entry an earlier version recorded in the book's currency:
+    reverse it (the bookkeeping review lists it) and record it again in the
+    funds' currency. Read `exchange_difference` on deposits and transfers for
+    the realised gain (positive) or loss
 - if the `document_consistency_review` task lists
-  `CONTROL_ACCOUNT_POSTED_WITHOUT_DOCUMENT` or
-  `BANK_DEPOSIT_FOREIGN_FUNDS_CLEARED_IN_BOOK_CURRENCY`, reverse that deposit
-  with `bank-deposits/{id}:reverse`, then record the receipt or payment, or the
-  deposit again in the funds' currency
+  `CONTROL_ACCOUNT_POSTED_WITHOUT_DOCUMENT`, reverse that deposit with
+  `bank-deposits/{id}:reverse`, then record the receipt or payment.
+  `FOREIGN_FUNDS_CLEARED_IN_BOOK_CURRENCY` (subject `bank_deposit`,
+  `bank_line` or `settlement`) and `FOREIGN_CURRENCY_POSTED_AT_RATE_ONE`
+  (subject `bank_line`) list only entries recorded before the book upgraded to
+  1.6.3, and only clearing accounts (never bank or card accounts). They are
+  read-only: confirm with the person, reverse the entry, and record it again in
+  the funds' currency or at the day's exchange rate; a currency truly at par
+  with the book's needs no change
 - do not replace receipt or payment application with ad hoc journal lines
   against AR or AP control accounts
 - if a document or settlement uses a non-default control account, pass the
