@@ -920,6 +920,13 @@ Subledger integrity rules:
   payroll profile, schedule, statutory payroll items, jurisdiction, and verified
   YTD history before calculation; use the employee payroll-calculation preview
   instead of entering tax deductions as operator-calculated amounts
+- date a payroll YTD opening balance on or before the first Vibooks pay date;
+  one dated on a pay date counts in that payroll's year to date, and a signed
+  correction counts from the next pay date. A draft calculated before such a
+  change is refused at post with `PAYROLL_YTD_BASIS_CHANGED`: calculate again
+- a payroll run's `cash_account_id` must name an existing cash, bank or
+  clearing account, or be `__auto__` for Operating Cash; an unknown account is
+  refused with `ACCOUNT_NOT_FOUND`
 - before any Canadian payroll calculation preview, show the live request
   schema's unsupported special-tax-situation list to the operator. Send
   `unsupported_tax_situations_confirmed_absent: true` only after the operator
