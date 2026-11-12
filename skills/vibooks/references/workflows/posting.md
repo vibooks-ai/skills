@@ -733,7 +733,11 @@ Subledger integrity rules:
   every later date (`INVENTORY_QUANTITY_UNAVAILABLE` names the date). Later
   movements are not recosted, so record purchases before back-dated sales
   where the evidence allows. A `:revalue` cannot be dated before the item's
-  latest movement (`INVENTORY_REVALUE_BEFORE_LATEST_MOVEMENT`)
+  latest movement (`INVENTORY_REVALUE_BEFORE_LATEST_MOVEMENT`), and an issue or
+  sale cannot be dated before a later revaluation
+  (`INVENTORY_MOVEMENT_BEFORE_REVALUATION`). `INVENTORY_COST_UNAVAILABLE_ON_DATE`
+  means the item's history cannot be rebuilt for that date: date the movement
+  after its latest movement or ask the person
 - leave `offset_account_id` out unless evidence names another account: a count
   gain or loss and a revaluation in either direction offset 5105 Inventory
   Adjustment Expense; an issue relieves to the item's COGS account; a manual
