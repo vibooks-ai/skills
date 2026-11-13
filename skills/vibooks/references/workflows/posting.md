@@ -1334,7 +1334,10 @@ Subledger integrity rules:
   new run. A run that a prepared remittance reports cannot be reversed or
   replaced until that remittance is cancelled; a paid one needs a separate
   adjustment. Reversing or replacing a run also reverses the vacation accrual
-  it owns
+  it owns. A run with a pay statement can be replaced only by a payroll
+  calculated in Vibooks (`PAY_STATEMENT_REPLACEMENT_NATIVE_CALCULATION_REQUIRED`
+  otherwise): to record a payroll calculated elsewhere for it, reverse the run
+  and post the corrected payroll as a new run
 - reverse or replace Canadian payroll only with the complete retained
   employee/profile identity, calculation release/snapshot/fingerprint,
   pay-statement facts, detailed component arrays, cash account, date, and
