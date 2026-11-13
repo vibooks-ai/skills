@@ -1611,7 +1611,11 @@ Subledger integrity rules:
   reporting; do not recreate vacation liability through generic payroll
   deductions or manual journals. Vacation post/reversal responses expose any
   pay-statement successor IDs; follow those immutable successors instead of
-  continuing to use a superseded statement revision
+  continuing to use a superseded statement revision. This includes a monthly
+  vacation reassessment (and the provision transfer it posts) and a Northwest
+  Territories vacation correction: read `pay_statement_successor_ids` in the
+  response and give the employees the reissued statements, including those of a
+  later calendar year
 - treat each source earning meaning and earned-date segment as protected input;
   unknown semantics, uncovered dates, incomplete service or coverage, and rule
   gaps fail closed instead of falling back to taxable wages or a prior release;
