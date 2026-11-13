@@ -168,7 +168,10 @@ Run setup in this order:
 11. choose and apply an official Vibooks preset when it matches the business
 12. create or review the chart of accounts
 13. create customers and vendors when needed
-14. load opening balances if migrating from prior books
+14. load opening balances if migrating from prior books (leave out stock of
+    tracked inventory items)
+14a. create inventory items without stock and record each item's opening stock
+    with `items/{item_id}:record-opening-stock`
 15. start routine posting only after the opening balances tie out
 
 Bootstrap defaults:

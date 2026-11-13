@@ -1742,9 +1742,24 @@ Subledger integrity rules:
 - if a transaction is partially settled, keep the remaining open amount in the
   subledger instead of forcing full settlement
 - use inventory adjustments only for stock counts, shrinkage, spoilage,
-  reclassifications, opening stock corrections, or other true exceptions; do
-  not split normal buy/sell activity into both a source document and a second
-  manual inventory movement
+  reclassifications, or other true exceptions; do not split normal buy/sell
+  activity into both a source document and a second manual inventory movement
+- create each inventory item without stock, then record its opening stock with
+  `items/{item_id}:record-opening-stock` (`quantity`, `unit_cost`,
+  `opening_date` = the conversion date) before any other activity of the item;
+  that is two calls per item, each with its own idempotency key. Never load an
+  opening inventory position with a manual journal entry, whatever its label
+- tracked items never also go in the opening balances; Vibooks refuses it
+  either way. Untracked stock in the opening balances goes on an account no
+  item uses. After a correction against Opening Balance Equity, an opening
+  balance re-entered with the inventory line is refused; leave that line out
+- if an item's read shows `unrecorded_opening_stock` (stock an earlier version
+  stored), record it with `existing_stock: true` unless its value is already in
+  the opening balances; if that date falls in a closed period, reopen the
+  periods from the latest back to it first
+- correct an opening count or value found wrong after later activity with
+  `:correct-opening-stock`, not `:adjust`; name `equity_account_id` only for an
+  item with no recorded opening whose `unrecorded_opening_stock` is set
 - inventory movements cannot be removed with batch delete; reverse a movement
   with `inventory-adjustments/{adjustment_id}:reverse`, which restores its
   quantity and value together. Deleting a draft journal entry with batch
