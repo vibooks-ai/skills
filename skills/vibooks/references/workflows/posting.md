@@ -950,6 +950,19 @@ Subledger integrity rules:
   payroll profile, schedule, statutory payroll items, jurisdiction, and verified
   YTD history before calculation; use the employee payroll-calculation preview
   instead of entering tax deductions as operator-calculated amounts
+- when payroll readiness (`GET /v1/books/{bookId}/payroll-rule-readiness`)
+  lists `advisory_findings`, the corrected payroll formulas apply to new
+  payroll only: calculate and post new payroll as usual, and do not reverse or
+  replace a listed run for that difference. For each finding whose
+  `employer_action` is `notify_employee`, make sure the employer tells the
+  employee that too little income tax was withheld (they can ask for
+  additional tax on their remaining pays this year or pay the difference when
+  they file; the T4/RL-1 shows the tax actually withheld), then record it with
+  `POST /v1/books/{bookId}/payroll-advisory-findings:acknowledge`
+  `{finding_ids, note?}`; over-withheld and no-net-change findings need no
+  action. A correction matter whose `correction_state` is
+  `handled_by_advisory_finding` stays protected: don't reverse or replace its
+  run (its correction steps return `409 PAYROLL_CORRECTION_ADVISORY_FINDING`)
 - date a payroll YTD opening balance on or before the first Vibooks pay date;
   one dated on a pay date counts in that payroll's year to date, and a signed
   correction counts from the next pay date. A draft calculated before such a
