@@ -176,6 +176,11 @@ Product install detection:
    to start listening; Vibooks waits for the confirmed local bind settings
 6. only wait for `LOCAL_API_BASE/api/health` after local startup has been
    explicitly confirmed
+7. if the desktop app is open but its local service does not start or stops
+   answering, ask the person to look at the Vibooks window: it says why the
+   service cannot start, offers Try again, can check for and install an update
+   without the service, and can save a diagnostics file for support. Do not
+   start, stop or replace the desktop service yourself while the app manages it
 
 For a truly clean local desktop reinstall:
 
