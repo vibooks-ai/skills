@@ -1352,8 +1352,13 @@ Subledger integrity rules:
   `:reverse`, the vacation calculation reverse and the handoff
   `preview-correction`/`commit-correction`). Replacement and recalculation
   still need Canadian Payroll for the company, and so does a reversal that
-  names a statutory correction plan for a run calculated in Vibooks. After
-  reversing, record the corrected payroll as a new run
+  names a statutory correction plan for a run calculated in Vibooks. A
+  certified PEI run is the exception: it is reversed only with a statutory
+  correction plan (`PAYROLL_STATUTORY_CORRECTION_PLAN_REQUIRED` otherwise), and
+  creating that plan needs Canadian Payroll for the company or the run's
+  retained payroll source record; without either, tell the person it cannot be
+  reversed until Canadian Payroll is enabled again. After reversing, record the
+  corrected payroll as a new run
 - reverse or replace Canadian payroll only with the complete retained
   employee/profile identity, calculation release/snapshot/fingerprint,
   pay-statement facts (for a run whose statement is current), detailed
