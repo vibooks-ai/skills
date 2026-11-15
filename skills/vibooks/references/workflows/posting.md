@@ -1346,11 +1346,13 @@ Subledger integrity rules:
   date or vacation balance changes. `409 PAYROLL_GENERATION_MISSING` means a
   run calculated in Vibooks has no pay statement record: stop and tell the
   person to contact support, never post a substitute entry
-- a stated run, a vacation pay calculation and a recorded pay-statement
-  handoff can be reversed or corrected with the payroll module alone, as long
-  as writes are allowed (`payroll_authorization_class` `accounting_only` for
-  `:reverse`, the vacation calculation reverse and the handoff
-  `preview-correction`/`commit-correction`). Replacement and recalculation
+- a stated run, a vacation pay calculation, a recorded pay-statement
+  handoff, a payroll history adjustment and a T4/RL-1 box adjustment can be
+  reversed or corrected with the payroll module alone, as long as writes are
+  allowed (`payroll_authorization_class` `accounting_only` for `:reverse`, the
+  vacation calculation reverse, the handoff
+  `preview-correction`/`commit-correction` and the two adjustment `:reverse`
+  actions). Replacement and recalculation
   still need Canadian Payroll for the company, and so does a reversal that
   names a statutory correction plan for a run calculated in Vibooks. A
   certified PEI run is the exception: it is reversed only with a statutory
