@@ -202,6 +202,19 @@ accounts hold anything, and keeps listing the employee findings
 cut-over needs a matching entry between the two accounts. If Canadian Payroll
 returns, reverse the cut-over entry before posting new vacation records.
 
+Do the hand-off only when a payroll provider really takes over. A licence that
+still includes Canadian Payroll but has no Canadian Payroll place for this
+Company in the current period (for example right after a subscription renews)
+makes the settlement review report `VACATION_TRACKING_PAUSED` with reason
+`VACATION_CANADIAN_PAYROLL_NOT_ENABLED`, not `VACATION_TRACKING_ENDED`. Tracking
+is only paused: ask the person to enable Canadian Payroll for the Company, and
+do not move the vacation pay payable balance or post a cut-over entry. Even
+with `VACATION_BALANCE_NOT_MOVED`, confirm with the person that a provider now
+manages vacation pay before the hand-off; otherwise they enable Canadian
+Payroll and the balance stays where it is. A finding with reason
+`INTERNAL_CHECK_FAILED` means Vibooks could not read the balance; report it
+instead of acting on it.
+
 If restore reconciliation reports more current-period Canadian Payroll
 allocations than the signed limit, do not calculate a new payroll result or try
 to clear or move an allocation. Follow the discovered billing recovery action:
