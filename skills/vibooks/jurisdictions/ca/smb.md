@@ -147,7 +147,14 @@ current statutory readiness. Check the live entitlement and allocation state
 before calculation or posting. A standard bookkeeping subscription authorizes
 recording results supplied by an accountant or external payroll provider; it
 does not authorize Vibooks payroll calculation or employee pay-statement
-generation. Never consume a Payroll place without the owner's explicit
+generation. A Company subscription's Payroll places are payroll bookkeeping
+places too: from App 1.6.4 a Company subscription never authorizes native
+Canadian Payroll, even for a Company with Payroll enabled, and every native
+preview, calculation, post or pay statement is refused with
+`NATIVE_PAYROLL_LICENSE_REQUIRED`. Record the provider's or accountant's payroll
+results instead; native calculation needs the Canadian Payroll add-on on a
+quota subscription with a current Canadian Payroll place for the Company.
+Never consume a Payroll place without the owner's explicit
 selection. Once enabled, that place is fixed for the paid period; Company
 archive or deletion does not release it.
 
