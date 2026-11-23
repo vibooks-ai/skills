@@ -423,6 +423,36 @@ an unsupported earning meaning or incomplete setup, do not post the payroll or
 create a manual stub. Retain the evidence, correct setup or use an external
 payroll workflow until an exact verified rule interval exists.
 
+### Payroll Corrections Without Canadian Payroll
+
+These rules apply to Canadian books only; payroll runs and T4/RL-1 adjustments
+exist only there (US, Japanese and generic books record payroll with journal
+entries).
+
+- a run without a current pay statement (an external run, or one posted
+  before the book's first pay statement) is reversed without
+  `pay_statement_facts` and `calculation_fingerprint`; send both together only
+  for a run whose pay statement is current. Such a reversal writes no
+  statement, and later pay statements get a revision only where their year to
+  date or vacation balance changes. `409 PAYROLL_GENERATION_MISSING` means a
+  run calculated in Vibooks has no pay statement record: stop and tell the
+  person to contact support, never post a substitute entry
+- a stated run, a vacation pay calculation, a recorded pay-statement
+  handoff, a payroll history adjustment and a T4/RL-1 box adjustment can be
+  reversed or corrected with the payroll module alone, as long as writes are
+  allowed (`payroll_authorization_class` `accounting_only` for `:reverse`, the
+  vacation calculation reverse, the handoff
+  `preview-correction`/`commit-correction` and the two adjustment `:reverse`
+  actions). Replacement and recalculation
+  still need Canadian Payroll for the company, and so does a reversal that
+  names a statutory correction plan for a run calculated in Vibooks. A
+  certified PEI run is the exception: it is reversed only with a statutory
+  correction plan (`PAYROLL_STATUTORY_CORRECTION_PLAN_REQUIRED` otherwise), and
+  creating that plan needs Canadian Payroll for the company or the run's
+  retained payroll source record; without either, tell the person it cannot be
+  reversed until Canadian Payroll is enabled again. After reversing, record the
+  corrected payroll as a new run
+
 ### Payroll Remittances And Year-End Preparation
 
 Treat payroll remittances, T4 previews, and RL-1 previews as preparation and
