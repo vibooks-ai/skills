@@ -144,17 +144,32 @@ Canadian chart package unless the shipped product actually exposes one.
 Native Payroll requires the exact Canadian native module, an unused purchased
 Canadian Payroll place explicitly enabled for the local Canadian Company, and
 current statutory readiness. Check the live entitlement and allocation state
-before calculation or posting. Every payroll run (`POST /payroll-runs`),
-external summary and detailed runs included, is native-class: it needs
-Canadian Payroll for the Company. Without it (a standard or Company
-subscription, a quota license without the add-on or without a place for the
-Company, a trial), record the accountant's or payroll provider's results as a
-journal entry to the payroll accounts (wages and employer-cost expenses, each
-deduction and remittance liability, net pay from the bank), with the
-provider's register attached, and pay the liabilities with ordinary payments.
-A Company subscription's payroll places are for Canadian companies and do not
-authorize payroll runs; native calculation needs the Canadian Payroll add-on
-on a quota subscription with a current Canadian Payroll place for the Company.
+before calculation or posting. Calculating payroll in Vibooks, pay statements,
+T4/RL-1 and ROE preparation and CRA/Revenu Québec remittance preparation need
+Canadian Payroll for the Company. Without it (a Company subscription with or
+without a payroll place, a quota license without the add-on or without a place
+for the Company, a trial), record the accountant's or payroll provider's
+results with `payroll-runs:recordExternal` (see the posting workflow), pay the
+Receiver General and Revenu Québec with an expense to the source-deduction
+liability accounts, and acknowledge year-end slips the provider filed as
+handled outside Vibooks. A Company subscription's payroll places are for
+Canadian companies; every company on it records external results, and native
+calculation needs the Canadian Payroll add-on on a quota subscription with a
+current Canadian Payroll place for the Company.
+
+A book that issues pay statements with Canadian Payroll calculates its runs in
+Vibooks (`:recordExternal` answers `PAY_STATEMENT_NATIVE_CALCULATION_REQUIRED`,
+or `PAYROLL_ALLOCATION_RECONCILIATION_REQUIRED` while the Company's allocation
+awaits reconciliation). After Canadian Payroll leaves the license, the same
+book records the provider's results without statements. When Canadian Payroll
+returns, attest each external run of the tax year from the provider's register
+(`legacy_run_attestation`) before calculating that employee again
+(`PAYROLL_YTD_INCOMPLETE` until then), and tell the employee the provider's
+statements cover those pay dates. Prepare Vibooks remittances only for periods
+calculated in Vibooks: a period whose liabilities were paid by expense, or that
+mixes them with runs calculated after the upgrade, is paid by expense too, and
+an external run without an attestation blocks remittance preparation for its
+period (`POSTED_PAYROLL_SNAPSHOT_MISSING`).
 Never consume a Payroll place without the owner's explicit
 selection. Once enabled, that place is fixed for the paid period; Company
 archive or deletion does not release it.

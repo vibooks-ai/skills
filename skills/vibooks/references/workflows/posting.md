@@ -754,8 +754,10 @@ Use:
 - `bank-deposits` when cash, undeposited funds, owner contributions, loan
   proceeds, direct income, or similar non-statement source accounts are
   deposited into a bank statement account
-- `payroll-runs` for payroll results that post wages, withholdings, employer
-  tax, liabilities, and cash settlement
+- `payroll-runs:recordExternal` for payroll results calculated outside Vibooks
+  (an accountant's or payroll provider's register), in any market and under
+  any license with payroll; `payroll-runs` for payroll calculated in Vibooks
+  (Canadian Payroll)
 - `opening-balances` for cutover balances
 - `bank-lines` plus `reconciliations` for bank, debit, and credit-card
   statement accounts
@@ -1009,12 +1011,45 @@ Subledger integrity rules:
 - use `unapplied_account_id` for real customer deposits or vendor advances that
   should remain open outside the main receivable or payable balance
 - do not record payroll through generic journal entries when the payroll
-  workflow can express it; when the license has no Canadian Payroll for the
-  Company (payroll runs are refused with `NATIVE_PAYROLL_LICENSE_REQUIRED`,
-  `NATIVE_PAYROLL_MODULE_REQUIRED` or `NATIVE_PAYROLL_ALLOCATION_REQUIRED`),
-  or the book is not Canadian, record the provider's or accountant's payroll
-  results as a journal entry to the payroll accounts with the register
-  attached
+  workflow can express it. Record an accountant's or payroll provider's
+  results with `POST /v1/books/{book_id}/payroll-runs:recordExternal`, in any
+  market and under any license that includes payroll (Canadian Payroll, a
+  payroll allocation or a payroll place is not needed): one run per employee
+  and pay period from the provider's per-employee register, as the external
+  detailed variant (`earnings`, `deductions`, `employer_contributions`, each
+  line with the book's own expense and liability accounts) or the summary
+  variant (`gross_pay`, `withholding_tax`, `employer_tax`, `net_pay` with
+  named accounts or `liability_allocations`). Always send `external_reference`
+  (the provider's register or pay-run reference) and attach the register
+  (`attachment_ids`); the same reference for the same employee and pay date
+  is recorded once (`PAYROLL_EXTERNAL_RESULT_ALREADY_RECORDED`, naming the
+  run to correct). Name every account (only `cash_account_id` may be
+  `__auto__`); never send calculation fields, `employee_payroll_profile_id`,
+  `pay_statement_facts` or `payroll_batch_id` (`VALIDATION_FAILED`). Amounts
+  follow the book currency's decimals (`AMOUNT_PRECISION_EXCEEDED` when
+  finer; whole yen in a JPY book). The run is marked
+  `calculation_evidence_origin: legacy_pre_calculator` (externally supplied)
+  and creates no pay statement, slip or remittance. Benefits, garnishments,
+  dues and other non-tax deductions use the detailed variant, each with its
+  own liability account
+- pay each payroll authority (and each non-tax deduction payee) with an
+  `expense` to that payee: one line per payroll liability account being
+  settled, funded from the bank or cash account, dated on the payment date,
+  with the authority's confirmation attached; or categorize the statement
+  line to the same liability accounts. The liability accounts' balances are
+  what is still owed; `payroll-liability-summary` reports liabilities
+  incurred in the date range and does not change when they are paid. When the
+  provider debits the business for net pay and the deductions it remits
+  itself, record the runs with `cash_account_id` naming a payroll clearing
+  account (a cash, bank or cash-equivalent account that is not a statement
+  account) and categorize each provider debit to that clearing account and to
+  the liability accounts the provider remits
+- correct an external run with `:replace` and the provider's corrected
+  figures (external figures only; it needs only the payroll module, in any
+  market) or with `:reverse`; replacing it with a Vibooks calculation needs
+  Canadian Payroll. If the provider gives only company totals, ask for the
+  per-employee register; only when it cannot be obtained, record the totals
+  as a journal entry with the summary attached (no employee year to date then)
 - for supported Canadian payroll, configure the employee's effective-dated
   payroll profile, schedule, statutory payroll items, jurisdiction, and verified
   YTD history before calculation; use the employee payroll-calculation preview
