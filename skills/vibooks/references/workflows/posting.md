@@ -945,7 +945,12 @@ Subledger integrity rules:
 - use `unapplied_account_id` for real customer deposits or vendor advances that
   should remain open outside the main receivable or payable balance
 - do not record payroll through generic journal entries when the payroll
-  workflow can express it
+  workflow can express it; when the license has no Canadian Payroll for the
+  Company (payroll runs are refused with `NATIVE_PAYROLL_LICENSE_REQUIRED`,
+  `NATIVE_PAYROLL_MODULE_REQUIRED` or `NATIVE_PAYROLL_ALLOCATION_REQUIRED`),
+  or the book is not Canadian, record the provider's or accountant's payroll
+  results as a journal entry to the payroll accounts with the register
+  attached
 - for supported Canadian payroll, configure the employee's effective-dated
   payroll profile, schedule, statutory payroll items, jurisdiction, and verified
   YTD history before calculation; use the employee payroll-calculation preview

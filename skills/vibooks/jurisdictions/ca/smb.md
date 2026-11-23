@@ -144,16 +144,17 @@ Canadian chart package unless the shipped product actually exposes one.
 Native Payroll requires the exact Canadian native module, an unused purchased
 Canadian Payroll place explicitly enabled for the local Canadian Company, and
 current statutory readiness. Check the live entitlement and allocation state
-before calculation or posting. A standard bookkeeping subscription authorizes
-recording results supplied by an accountant or external payroll provider; it
-does not authorize Vibooks payroll calculation or employee pay-statement
-generation. A Company subscription's Payroll places are payroll bookkeeping
-places too: from App 1.6.4 a Company subscription never authorizes native
-Canadian Payroll, even for a Company with Payroll enabled, and every native
-preview, calculation, post or pay statement is refused with
-`NATIVE_PAYROLL_LICENSE_REQUIRED`. Record the provider's or accountant's payroll
-results instead; native calculation needs the Canadian Payroll add-on on a
-quota subscription with a current Canadian Payroll place for the Company.
+before calculation or posting. Every payroll run (`POST /payroll-runs`),
+external summary and detailed runs included, is native-class: it needs
+Canadian Payroll for the Company. Without it (a standard or Company
+subscription, a quota license without the add-on or without a place for the
+Company, a trial), record the accountant's or payroll provider's results as a
+journal entry to the payroll accounts (wages and employer-cost expenses, each
+deduction and remittance liability, net pay from the bank), with the
+provider's register attached, and pay the liabilities with ordinary payments.
+A Company subscription's payroll places are for Canadian companies and do not
+authorize payroll runs; native calculation needs the Canadian Payroll add-on
+on a quota subscription with a current Canadian Payroll place for the Company.
 Never consume a Payroll place without the owner's explicit
 selection. Once enabled, that place is fixed for the paid period; Company
 archive or deletion does not release it.
