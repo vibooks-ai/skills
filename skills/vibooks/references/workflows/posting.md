@@ -332,6 +332,18 @@ Decide whether the line needs an Item:
 Before creating an Item, search active Items by stable ID, code, SKU, exact
 name, and relevant aliases. Do not create one Item per invoice merely to retain
 free-form wording; keep transaction-specific detail in the line description.
+
+A document's `description` is an internal memo (it is also the journal entry
+description) and is never printed on any document since App 1.6.5. Line
+descriptions are what the customer or vendor reads: describe what was supplied
+there. Always send explicit `lines[]`: in the legacy single-line shape (one
+`amount_total` with a `description` and no `lines[]`) the `description` is the
+text of the document's one line and prints as the line, so internal notes such
+as bank digits or posting remarks would reach the customer. Receipt and payment
+`description` values are internal memos and never print. There is no
+per-document customer message yet: put standing customer text (payment
+instructions, bank details, a thank-you line) in a custom or book-scoped
+document template, never in `description`.
 Stop instead of reusing an Item whose tax, account, inventory, or unit meaning
 conflicts with the sale. Treat all Item defaults as proposals: confirm that the
 current evidence still supports the account, tax code, price, unit, and
@@ -528,25 +540,51 @@ correction.
   deleting built-ins
 - use `:setDefault` on a global template for the global default, or on a
   book-scoped template for that book's default
+- a template must print its type's required content to become or stay a
+  default: `supported_document_types[].required_tokens` lists the groups (one
+  token of each group must be present) and each template's `content_check`
+  names `missing_tokens` and `retired_tokens`. `:setDefault`, create with
+  `set_default: true`, and a PATCH that would leave a default incomplete are
+  refused with 409 `DOCUMENT_TEMPLATE_INCOMPLETE`
+  (`error.next_action_details.missing_tokens`); add the tokens, set another
+  default first, or `:reset` the built-in. A default set before App 1.6.5 that
+  is incomplete keeps rendering, with a `TEMPLATE_MISSING_REQUIRED_CONTENT`
+  warning in the render result's `warnings`
+- every built-in begins with `<!-- vibooks-builtin: <id> r<revision> -->`; keep
+  that line in a copy. `builtin_base.changed_since_copy` tells you the built-in
+  changed since the copy was made; render the built-in to compare before
+  merging changes into the copy
 - render a real source document with
   `post-v1-books-book-id-documents-document-type-document-id-render`; omit
   `template_id` to use the effective default or pass a template id explicitly
-- template HTML supports escaped `{{variable_name}}` tokens such as
-  `company_name`, `company_address`, `book_code`, `doc_title`, `doc_number`,
-  `doc_date`, `doc_due_date`, `doc_party`, `doc_currency`, `doc_subtotal`,
+- template HTML supports escaped `{{variable_name}}` tokens: `company_name`,
+  `company_email`, `company_tax_id`, `company_phone`, `company_address`,
+  `doc_type`, `doc_title`, `doc_number`, `doc_date`, `doc_due_date` (sales
+  invoices and bills only; empty for the other types), `doc_party` (empty when
+  the document has none), `doc_currency`, `doc_subtotal`,
   `doc_adjustment_total`, `doc_tax`, `doc_total`, `doc_amount_due`,
-  `doc_description`, `generated_at`, `theme_color`, and `font_family`
-- helper HTML tokens are also available for conditional issuer/totals sections:
-  `company_tax_id_html`, `company_address_html`, `company_contact_html`,
-  `doc_subtotal_row_html`, `doc_tax_row_html`, `doc_adjustment_rows_html`,
+  `doc_status` (`open`, `partially_paid`, `paid`, `credited` or `void` for
+  sales invoices and bills, from their read-only `settlement_status`;
+  `recorded` or `void` for the other types), `doc_status_label`,
+  `generated_at`, `theme_color`, and `font_family`. `doc_description` is
+  deprecated and always empty: the internal description is never printed
+- helper HTML tokens are also available: `company_tax_id_html`,
+  `company_address_html`, `company_contact_html`, `doc_status_html` (a status
+  badge; empty for open and recorded documents), `doc_line_rows_html` (one row
+  per source line; a document without lines prints one row with a fixed
+  label), `doc_itemized_adjustment_rows_html`, `doc_subtotal_row_html`,
+  `doc_tax_row_html`, `doc_adjustment_rows_html`,
   `doc_adjustment_summary_html`, and `doc_amount_due_row_html`
+- a void or cancelled document always carries a VOID watermark outside the
+  template HTML, whatever the template; printed status words are English
 - use `{{doc_adjustment_rows_html}}` inside line tables and
   `{{doc_adjustment_summary_html}}` inside totals blocks when the rendered
   document should show separate non-tax adjustments distinctly from subtotal
   and statutory tax
-- do not show `book_name` or `book_code` in customer-facing output unless a
-  legacy customer template explicitly requires it; starter templates treat book
-  identity as internal operator metadata
+- `book_code` and `book_name` are retired template tokens (book identity is
+  internal operator metadata): they render empty and a template that uses them
+  gets a `TEMPLATE_USES_RETIRED_TOKEN` warning; remove them from legacy
+  templates
 
 ## Chart Of Accounts Rules
 
