@@ -1032,6 +1032,13 @@ Subledger integrity rules:
   and creates no pay statement, slip or remittance. Benefits, garnishments,
   dues and other non-tax deductions use the detailed variant, each with its
   own liability account
+- `payroll-runs:recordExternal` is available from App 1.6.5. When discovery
+  does not list it (an older App), ask the user to update Vibooks; if they
+  cannot update before the period must be booked, record the provider's
+  results as a journal entry to the same payroll accounts (wage and
+  employer-cost expenses, each deduction and remittance liability, net pay
+  from the bank or clearing account) with the register attached, and tell
+  the user those entries are not payroll runs (no employee year to date)
 - pay each payroll authority (and each non-tax deduction payee) with an
   `expense` to that payee: one line per payroll liability account being
   settled, funded from the bank or cash account, dated on the payment date,
