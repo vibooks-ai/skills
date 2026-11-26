@@ -168,6 +168,11 @@ Canadian companies; every company on it records external results, and native
 calculation needs the Canadian Payroll add-on on a quota subscription with a
 current Canadian Payroll place for the Company.
 
+Vibooks calculates Canadian payroll only for pay dates its installed rules
+cover; for any other pay date it refuses with guidance to record the
+provider's or accountant's results instead, and payroll readiness warns
+21 days before a province's rules end (see the posting workflow).
+
 A book that issues pay statements with Canadian Payroll calculates its runs in
 Vibooks (`:recordExternal` answers `PAY_STATEMENT_NATIVE_CALCULATION_REQUIRED`,
 or `PAYROLL_ALLOCATION_RECONCILIATION_REQUIRED` while the Company's allocation

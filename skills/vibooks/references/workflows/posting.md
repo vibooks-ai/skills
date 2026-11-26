@@ -1061,6 +1061,24 @@ Subledger integrity rules:
   payroll profile, schedule, statutory payroll items, jurisdiction, and verified
   YTD history before calculation; use the employee payroll-calculation preview
   instead of entering tax deductions as operator-calculated amounts
+- Vibooks never estimates payroll rules it does not have. A preview, batch
+  or post for a pay date the installed rules do not cover returns
+  `VALIDATION_FAILED` on `pay_date`; `error.details[0]` keeps `field_path` and
+  adds `reason` (`payroll_rules_not_installed` on or after the earliest
+  supported date, which a Vibooks update can add; `payroll_date_not_supported`
+  before it), `jurisdiction`, `pay_date` and
+  `alternative_operation: "payroll-runs:recordExternal"`. Have the payroll
+  provider or accountant calculate that run and record its results with
+  `POST /v1/books/{book_id}/payroll-runs:recordExternal`; never retry with
+  another date or province. Payroll readiness lists `rule_coverage_notices`
+  (`jurisdiction`, `coverage_ends_on` or `null`, `alternative_operation`) for
+  each province or territory the book pays in whose rules end within 21 days
+  or do not cover today: tell the operator that later pay dates need a
+  Vibooks update and that results are recorded externally until it arrives.
+  A notice never blocks and is not a task. `rule_set.change_reason`
+  `certification_correction` means only the official certification label of
+  an unchanged formula was corrected: no amount changed, and posted payroll
+  keeps the label it was calculated under
 - when payroll readiness (`GET /v1/books/{bookId}/payroll-rule-readiness`)
   lists `advisory_findings`, the corrected payroll formulas apply to new
   payroll only: calculate and post new payroll as usual, and do not reverse or
