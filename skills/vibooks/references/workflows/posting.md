@@ -1448,7 +1448,14 @@ Subledger integrity rules:
   it owns. A run with a pay statement can be replaced only by a payroll
   calculated in Vibooks (`PAY_STATEMENT_REPLACEMENT_NATIVE_CALCULATION_REQUIRED`
   otherwise): to record a payroll calculated elsewhere for it, reverse the run
-  and post the corrected payroll as a new run
+  and post the corrected payroll as a new run. A replacement also keeps the
+  pay-statement package its statement was first drawn up under, so the new
+  pay date must stay inside that package's dates
+  (`PAY_STATEMENT_CONTINUATION_OUTSIDE_PACKAGE_INTERVAL` otherwise, and
+  nothing is changed): reverse the run and post a new one for the new date.
+  The pay-statement packages installed for each interval are listed in
+  `rule_releases` of `/pay-statements/setup-readiness`; a pay date outside
+  every listed interval cannot be posted natively
 - Canadian books only: reversing a payroll run without a current pay
   statement, and the payroll corrections that need only the payroll module,
   follow `jurisdictions/ca/smb.md` ("Payroll corrections without Canadian

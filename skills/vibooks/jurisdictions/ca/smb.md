@@ -139,6 +139,17 @@ Current official product path:
 Do not claim that Vibooks has a built-in CRA filing integration or a complete
 Canadian chart package unless the shipped product actually exposes one.
 
+The Overview's income-tax estimate uses only the rate the person sets
+(`income_tax_estimate` in the book settings); Vibooks has no Canadian default
+rate yet. A corporation's combined federal and provincial rate depends on its
+province and on whether the small-business deduction applies (a
+Canadian-controlled private corporation's active business income up to the
+business limit, which is shared with associated corporations and reduced by
+large taxable capital or passive income). An unincorporated business's income
+is taxed in the owner's personal return at graduated rates, so one flat rate
+is only a rough planning figure. Ask for the rate the person's accountant
+uses; never pick a provincial rate for them.
+
 ## Canadian Payroll And Vacation-Pay Bookkeeping
 
 Native Payroll requires the exact Canadian native module, an unused purchased
