@@ -1057,6 +1057,88 @@ Subledger integrity rules:
   Canadian Payroll. If the provider gives only company totals, ask for the
   per-employee register; only when it cannot be obtained, record the totals
   as a journal entry with the summary attached (no employee year to date then)
+- Canadian books, from App 1.6.6: read `external_result_statutory_amounts` on
+  `GET /v1/books/{book_id}/payroll-rule-readiness` (not served outside Canada:
+  treat as `refused`). `required` (the book issues pay statements): a
+  provider's result is recorded only for pay Vibooks could not calculate (a
+  pay date the installed rules do not cover, or one before the
+  `provider_window_end` a newly installed release records for 31 days); any
+  other date answers `409 PAY_STATEMENT_NATIVE_CALCULATION_REQUIRED` with
+  `details[0].reason` (`payroll_rules_installed`, or
+  `payroll_date_not_supported` before 2026) and, during a window,
+  `provider_window_end`: calculate that run in Vibooks. Record one run per
+  employee with `employee_id`, the detailed variant with native codes
+  (deductions `federal_income_tax`, `provincial_income_tax`, `cpp`, `cpp2`,
+  `qpp`, `qpp2`, `ei`, `qpip`, `quebec_ftq_share_purchase`,
+  `quebec_fondaction_share_purchase`; employer contributions `employer_cpp`,
+  `employer_cpp2`, `employer_qpp`, `employer_qpp2`, `employer_ei`,
+  `employer_qpip`, `quebec_health_services_fund`; earnings on the book's
+  payroll item codes when they carry the meaning of a native pay item),
+  `external_reference` and the complete `statutory_amounts` from the
+  provider's register (Québec 24 fields, other provinces 19, the seven
+  `non_periodic_*` included, explicit zeroes). Each amount must equal its
+  coded lines (`PAYROLL_LEGACY_ATTESTATION_RUN_MISMATCH` names the field). The
+  provider or accountant issues that pay's statement; tell the employer to
+  give it to the employee. `optional` (Canadian Payroll, statements not
+  started): add the same amounts so Vibooks can continue each employee's year
+  to date. `refused`: record as before, without them. Hand-off: Vibooks'
+  T4 and RL-1 slips for the year include these pays, so ask the provider not to
+  issue slips for them; if Vibooks already calculated pay this year (for
+  example an employee who moved to an uncovered province), give the provider
+  each employee's year to date
+- record provider runs before resuming calculation in Vibooks: an external
+  result dated on or before a run calculated in Vibooks for the same employee
+  and year is refused (`PAYROLL_EXTERNAL_RESULT_BEFORE_NATIVE_RUN`, naming
+  `native_payroll_run_id`); reverse the later runs calculated in Vibooks first
+  (latest first), record the provider's pay, then calculate them again. A
+  separate same-day cheque (bonus, termination pay) follows the same order
+- once a run calculated in Vibooks is dated on or after an attested provider
+  run, that provider run is fixed (`PAYROLL_EXTERNAL_BASIS_USED_BY_NATIVE_RUN`
+  on `:reverse`, any `:replace`, or `payroll-history-adjustments/{id}:reverse`
+  of its attestation); only a same-date external `:replace` whose
+  `statutory_amounts` are identical passes (for example a corrected account or
+  a non-statutory deduction). Otherwise reverse the runs calculated in Vibooks
+  from the latest back, correct the provider run, then calculate them again.
+  When those later runs sit in a prepared or paid remittance (their reversal
+  is refused), do not force it: correct forward instead, with a signed
+  `payroll-history-adjustments` `correction` dated on or after the latest run
+  calculated in Vibooks, or the statutory correction route, and settle the
+  remittance difference in the next period
+- correct a provider run with a same-date external `:replace` (detailed
+  native-coded lines and the corrected `statutory_amounts`) or with
+  `:reverse`; never end pay-statement generation to record provider results.
+  From 2027 attest only coded runs: `payroll-history-adjustments`
+  attestations for 2027 need the complete set carried by native-coded lines,
+  and a run whose `PAYROLL_YTD_INCOMPLETE` (`details[0].payroll_run_id`,
+  `reason: attestation_missing`) or `PAY_STATEMENT_YTD_BASIS_UNCODED` names it
+  is corrected with the same-date `:replace`; use the standalone attestation
+  only when its lines already carry the native codes. Never add an
+  `opening_balance` that covers pay also recorded as provider runs with
+  statutory amounts
+- provider vacation pay, per the employee's vacation mode: pay each period,
+  record the vacation earning on the configured vacation expense account and
+  then link it with `vacation-pay/earnings:post` (`vacation_pay_component_id`);
+  accrue for later, a payout earning on Vacation Pay Payable linked with
+  `vacation-pay/payments`. Never put the provider's accrual, a deduction, an
+  employer contribution or the cash line on Vacation Pay Payable
+  (`PAYROLL_COMPONENT_VACATION_PAYABLE_RESERVED`). If `earnings:post` answers
+  `VACATION_PAYMENT_COMPONENT_MISMATCH` (`details[0].component_amount` versus
+  Vibooks' `amount`): if the run's vacation line was wrong, correct the run
+  with a same-date `:replace` and its corrected statutory amounts (with a
+  later run calculated in Vibooks, reverse those runs from the latest back
+  first, or correct forward as above when they are remitted); if the vacation
+  profile (rate or vacationable pay) is wrong, correct it and record vacation
+  pay again; if the provider's figure is what was paid and Vibooks' is right,
+  leave the run unlinked and settle the difference with the accountant before
+  the vacation period close
+- remittances with provider runs: the payroll remittance preview's `portions`
+  splits the total into `provider_calculated`, `vibooks_calculated` and
+  `other`. If neither the provider nor the accountant remitted any of it,
+  prepare and remit the full total in Vibooks; if they remitted their
+  provider amount, do not prepare that period in Vibooks: pay the Vibooks
+  amount (and any other) with an expense to the payroll liability accounts.
+  Preparation resumes with the first period holding only pay calculated in
+  Vibooks, or attested provider pay not remitted outside Vibooks
 - for supported Canadian payroll, configure the employee's effective-dated
   payroll profile, schedule, statutory payroll items, jurisdiction, and verified
   YTD history before calculation; use the employee payroll-calculation preview
