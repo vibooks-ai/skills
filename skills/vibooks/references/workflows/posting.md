@@ -1244,6 +1244,29 @@ Subledger integrity rules:
   during the year, append a version for every Quebec employee from the same
   date. On a new Quebec profile, omit both fields to inherit the employer's
   values; send them when no other Quebec profile is in effect on that date
+- Vibooks does not apply the 2026–2027 HSF contribution holiday for
+  agriculture, forestry and fishing employers (Finances Québec Bulletin
+  2026-1): it calculates the full contribution and prepares Revenu Québec
+  remittance obligations with it. The holiday covers specified employers: not
+  the State, governments or their mandatory bodies, municipalities or their
+  mandatory bodies, public bodies performing government functions, or
+  corporations, commissions or associations exempt under s. 985 TA. Such an
+  employer owes no contribution when more than 50% of the year's wages are for
+  NAICS 111, 112, 113, 1141, 321111 or 32211 activities counted together, and
+  half at 25% to 50%. Impose no "main activities" condition, and do not
+  describe other tax-exempt or nonprofit employers as excluded. Bulletin
+  2026-1 allows such an employer to reduce its periodic HSF payments. Vibooks'
+  remittances keep the full prepared amount, so a lower payment leaves the
+  difference open in Vibooks' remittances. Record each payment at the amount
+  actually paid, and never record an unpaid amount to close a remittance.
+  Allocate a reduced payment to the components the employer actually paid,
+  leaving `employer_hsf` unclaimed for the reduced part; if unsure, ask the
+  person's accountant. Never describe the open difference as owed or as not
+  owed: eligibility is the accountant's determination. Revenu Québec refunds
+  any excess only after the RL-1 summary (Sommaire 1). Do not post any holiday
+  accrual, refund, receivable, release or adjustment entry yourself, and do
+  not cancel or change remittance obligations or payments for it. Refer the
+  person to their accountant, who decides how to record it
 - before an ordinary Canadian payroll post, read
   `/v1/books/{book_id}/payroll-rule-readiness`. Vibooks runs the same idempotent
   check automatically when Payroll opens and before calculation, batch creation,
