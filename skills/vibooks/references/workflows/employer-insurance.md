@@ -66,6 +66,11 @@ allocated after January payroll posts.
   later-year payments on that account; otherwise refer the person to their
   accountant or support. Do not reverse, move or re-date the payment to clear
   the refusal, and do not record the 2026 payment twice.
+- Plan for it. Vibooks has no 2027 RQ file yet, so the January 2027
+  remittance (due 2027-02-15) is usually recorded as a plain journal entry on
+  the RQ payable. Before that payment is recorded, finish every 2026 RQ
+  allocation and correction the RL-1 summary (RLZ-1.S, due at the end of
+  February) will need, and tell the person why.
 
 ## Tasks And Current Review
 
