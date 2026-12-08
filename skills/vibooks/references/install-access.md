@@ -305,9 +305,10 @@ skill still applies.
    an alias for `Invoke-WebRequest`). Do not pass `-f`, so a refusal's JSON
    body stays visible. Write each JSON body to its own file in the temp folder
    as UTF-8 without BOM, for example
-   `[IO.File]::WriteAllText("$env:TEMP\vibooks-body.json", $json)` (Windows
-   PowerShell's `>` and `Out-File` write UTF-16), send it with
-   `--data-binary "@$env:TEMP\vibooks-body.json"`, and delete it afterwards.
+   `$bf = "$env:TEMP\vibooks-body-$([guid]::NewGuid()).json"` and
+   `[IO.File]::WriteAllText($bf, $json)` (Windows PowerShell's `>` and
+   `Out-File` write UTF-16), send it with `--data-binary "@$bf"`, and delete
+   it afterwards.
    Build `$json` with `ConvertTo-Json -Depth 20` (the default depth flattens
    document lines) or a single-quoted here-string, and make each new
    `Idempotency-Key` with `[guid]::NewGuid()`.
