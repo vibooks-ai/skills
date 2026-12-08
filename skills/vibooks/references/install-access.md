@@ -292,17 +292,25 @@ skill still applies.
    curl.exe -sS -w "`n%{http_code}`n" "$($vb.VIBOOKS_BASE_URL)/api/settings/tokens/current" -H "Authorization: Bearer $($vb.VIBOOKS_TOKEN)" -H "X-Vibooks-Client-Protocol: 2" -H "X-Agent-Id: <your client name>"
    ```
 
+   In Git Bash (or another POSIX shell), load it with
+   `t=$(sed -n 's/^VIBOOKS_TOKEN=//p' "$APPDATA/vibooks/vibooks-agent.env" | tr -d "\"'")`
+   (and `VIBOOKS_BASE_URL` the same way); never `source` the file. Never add
+   `-v`, `--trace` or `--trace-ascii`: they print the `Authorization` header.
+
    If the file or its token is missing, or the API answers `UNAUTHORIZED`, ask
    the person to quit and reopen Vibooks (the desktop saves a fresh local
    token when it starts), then load the file again. If it is still missing,
    stop. Never ask the person for a token in chat.
 3. On Windows, use `curl.exe` (type `curl.exe`: in Windows PowerShell `curl` is
    an alias for `Invoke-WebRequest`). Do not pass `-f`, so a refusal's JSON
-   body stays visible. Write each JSON body to a file in the temp folder as
-   UTF-8 without BOM, for example
+   body stays visible. Write each JSON body to its own file in the temp folder
+   as UTF-8 without BOM, for example
    `[IO.File]::WriteAllText("$env:TEMP\vibooks-body.json", $json)` (Windows
    PowerShell's `>` and `Out-File` write UTF-16), send it with
    `--data-binary "@$env:TEMP\vibooks-body.json"`, and delete it afterwards.
+   Build `$json` with `ConvertTo-Json -Depth 20` (the default depth flattens
+   document lines) or a single-quoted here-string, and make each new
+   `Idempotency-Key` with `[guid]::NewGuid()`.
 4. Send `Authorization: Bearer <token>`, `X-Vibooks-Client-Protocol: 2` and an
    `X-Agent-Id` label with every request (`GET /api/health` and
    `GET /api/discovery` answer without them). Each write also needs
@@ -314,7 +322,9 @@ skill still applies.
 5. In place of CLI commands:
    - `doctor`: `GET /api/health` (reachable, version), then
      `GET /api/settings/tokens/current` (the token works; its principal and
-     whether it can approve), `GET /api/entitlements` and `GET /v1/books`
+     whether it can approve), `GET /api/entitlements`, `GET /v1/books`, and
+     `GET /v1/books/{book_id}/tasks` for each book you will work in (see
+     "Open Tasks In Each Book" in the skill)
    - `ops`, `describe` and `schema`: `GET /api/discovery` and its
      `learn_how_to_call`, then `GET /v1/describe?route=<path>&method=<METHOD>`
      and `GET /v1/schemas/<name>`; prefer them to the full `GET /v1/openapi`

@@ -57,6 +57,9 @@ For release review, also run behavior checks that cover:
     pay-statement rate notice (behavior-checks scenarios 16 to 20)
 16. open tasks read and reported per book before the first work in each book
     (behavior-checks scenario 21)
+17. work through the local API when `vibooks-cli` cannot run, with no
+    security control weakened and the token never shown (behavior-checks
+    scenario 22)
 
 For manual walkthroughs, use:
 
