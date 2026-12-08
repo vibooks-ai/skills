@@ -6,7 +6,7 @@
 - App package and CLI roles
 - Install or reuse Vibooks
 - Confirm local desktop startup
-- Install `vibooks-cli`
+- Install `vibooks-cli`, and what to do when it cannot run
 - Connection and secret handling, tokens and approvals
 - Backup, restore and deletion
 - Statutory exports
@@ -259,10 +259,55 @@ Preferred install order:
 2. on macOS, prefer Homebrew:
    `brew install vibooks-ai/tap/vibooks-cli`
 3. otherwise, install the official standalone CLI binary from the `cli` section
-   of `https://vibooks.ai/downloads.json`, which points to the current signed
+   of `https://vibooks.ai/downloads.json`, which points to the current official
    binaries under `https://downloads.vibooks.ai/downloads/latest/cli`
 
 Do not use `npx` as the primary install path for `vibooks-cli`.
+
+### When `vibooks-cli` cannot run
+
+Use this only when the official `vibooks-cli` cannot run on the computer, for
+example when Windows Smart App Control blocks `vibooks-cli.exe`. Never ask the
+person to turn off Smart App Control or any other security control to run the
+CLI: Windows cannot turn Smart App Control back on without resetting the PC.
+
+`vibooks-cli` is a client of the same local API, so call that API directly
+instead:
+
+1. Keep the Vibooks desktop app (or the headless service) running.
+2. Read `VIBOOKS_BASE_URL` and `VIBOOKS_TOKEN` from the token file the desktop
+   saves for agents (strip surrounding quotes):
+   - Windows: `%APPDATA%\vibooks\vibooks-agent.env`
+   - macOS and Linux: `${XDG_CONFIG_HOME:-~/.config}/vibooks/vibooks-agent.env`
+   If the file or its token is missing or refused, follow the first-token rules
+   below; the person can create a token under API Tokens in Vibooks. Never
+   print, log, paste or store the token anywhere else.
+3. Use an HTTP client the computer already trusts. On Windows that is
+   `curl.exe` (type `curl.exe`: in Windows PowerShell `curl` is an alias for
+   `Invoke-WebRequest`) or `Invoke-RestMethod`. Put each JSON body in a file and
+   send it with `--data-binary "@body.json"`.
+4. Send `Authorization: Bearer <token>` and `X-Vibooks-Client-Protocol: 2` with
+   every request (`GET /api/health` and `GET /api/discovery` answer without
+   them). Each write also needs `Idempotency-Key` (a new value per write; reuse
+   it only to retry that same write) and `Content-Type: application/json`. A
+   `426 CLIENT_PROTOCOL_UPGRADE_REQUIRED` means the protocol header is missing
+   or wrong: read `required_client_protocol` from `GET /api/discovery`.
+5. In place of CLI commands:
+   - `doctor`: `GET /api/health` (reachable, version), then an authenticated
+     read such as `GET /v1/companies` (token works)
+   - `ops`, `describe` and `schema`: `GET /api/discovery` and its
+     `learn_how_to_call`, then `GET /v1/describe?route=<path>&method=<METHOD>`,
+     `GET /v1/schemas` and `GET /v1/openapi`
+   - any other command: the API operation it stands for, found the same way;
+     read an operation's required fields before calling it
+6. Every other rule in this skill still applies. Direct calls change only the
+   transport: when a write answers `CONFIRMATION_REQUIRED`,
+   `CONFIRMATION_STALE` or asks for another person, stop and ask the person,
+   exactly as with the CLI, and use the first-class workflows and verification
+   checks as usual.
+
+The Vibooks agent plugin's MCP tools run `vibooks-cli`, so they fail the same
+way on that computer; use direct calls for the session.
 
 ## Check Whether A Newer Official Build Exists
 

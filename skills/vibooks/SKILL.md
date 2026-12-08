@@ -306,6 +306,10 @@ direct mutation of Vibooks storage.
 - before a later write, verify that the active company and book still match the
   remembered choice; stop and ask before switching or writing to a mismatch
 - start with `vibooks-cli doctor --json`
+- if `vibooks-cli` cannot run on the computer (for example Windows Smart App
+  Control blocks it), never ask the person to weaken a security control; call
+  the local API directly as the install/access reference's "When `vibooks-cli`
+  cannot run" says
 - if local loopback reachability is being checked from an agent sandbox or
   restricted execution environment, treat in-sandbox localhost failures as
   untrusted until the same check is rerun with the installed `vibooks-cli` in
