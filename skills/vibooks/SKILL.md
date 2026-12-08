@@ -128,8 +128,8 @@ Before a public catalog check, look for the metadata-only cache at:
 - other systems: `${XDG_CONFIG_HOME:-~/.config}/vibooks/update-check.json`
 
 This file is only a best-effort optimization. The official HTTPS catalogs
-remain authoritative. Never read, rewrite, or merge the adjacent
-`vibooks-agent.env` file, and never store tokens, credentials, customer or book
+remain authoritative. Never rewrite or merge the adjacent `vibooks-agent.env`
+file or read it for update checks, and never store tokens, credentials, customer or book
 identifiers, accounting data, arbitrary response fields, or other local paths
 in `update-check.json`.
 
