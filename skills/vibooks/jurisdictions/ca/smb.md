@@ -1138,8 +1138,10 @@ dialog show the same path):
 - Use the preview's `replacement`. With `kind: "existing"` it names a code
   of the book (set it active first if its status is `inactive`). With
   `kind: "create"`, send its `requests` in order: an account that an earlier
-  request creates appears in the tax-code body as `"$account:<code>"`;
-  replace it with the id that request returned. With
+  request creates appears in the tax-code body as `"$account:<code>"`, or as
+  `"$account:#<n>"` when that account body has no code (`<n>` is its
+  zero-based position in `requests`); replace it with the id that request
+  returned. With
   `replacement_unavailable`, Vibooks cannot name a code (for example the rate
   fits no single provincial tax): ask the person, with their accountant,
   which code the documents need. Never fall back to the book's own preset for
