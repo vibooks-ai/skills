@@ -1080,6 +1080,98 @@ unknown.
 A provincial component filed separately never shares an account with a tax
 reported on the GST/HST return.
 
+### Classifying a hand-made code, and correcting documents when it is refused
+
+A code made by hand before 1.6.8 has components without `tax_identity`; in a
+Canadian book they read `resolved_tax_identity: "unclassified"`, and a draft
+return lists their figures as `unclassified`. The task item
+`unclassified_provincial_component` (task family
+`regional_sales_tax_setup_review`) names each such code. Only the person
+knows which tax each component is: ask them, never infer it from an account
+name or a rate.
+
+1. Preview with
+   `POST /v1/books/{book_id}/tax-codes/{tax_code_id}:classify-components-preview`
+   and `{components: [{side, code, tax_identity}]}` (`gst_hst`, `qst`, `pst`
+   or `rst`) for each component without an identity. It writes nothing and
+   needs the `read` scope. Vibooks sets `filed_separately` itself where it is
+   required (a sales PST or RST component, or QST in a book outside Québec).
+2. Show the person `resulting_rules`, `cutoff_return` (the latest filed
+   return: everything it and earlier returns took in keeps its meaning),
+   `separately_filed_from_next_return` and `filed_returns_including_component`
+   (provincial tax that filed returns already included: those returns are
+   corrected with the CRA, never in Vibooks).
+3. When `accepted` is true, send
+   `POST …/tax-codes/{tax_code_id}:classify-components` with the same
+   `components`, the preview's `plan_fingerprint` and the person's own
+   `reason` (an `Idempotency-Key` header; the `admin` scope). On Standard and
+   Strict, send the preview's `approval_request` to `POST …/approvals` with
+   the person's reason instead, and execute with `approval_id` once a second
+   person has approved it. A `409 TAX_CLASSIFICATION_STALE` means a line was
+   posted or a return filed since the preview: show the fresh preview it
+   carries and ask again.
+
+A classification only adds identities. It never changes an identity already
+set, a rate, an account or `recoverable`; a code set up wrongly is set
+inactive and replaced, not edited.
+
+When the preview is refused (`accepted: false`), read `blocked`:
+
+- `account_not_tax_payable`: the provincial payable account is not a
+  `tax_payable` account. Send the `next_action`,
+  `PATCH /v1/books/{book_id}/accounts/{account_id}` with
+  `{report_category: "tax_payable"}` (routine), then preview again.
+- `region_required`: the book's province is not known. Ask the person and
+  set the book's region first; never guess it.
+- `rate_inconsistent`, `TAX_COMPONENT_ACCOUNT_SHARED` or
+  `TAX_COMPONENT_RECOVERABLE_PROVINCIAL`: the code cannot be classified. Do
+  not choose another identity to get past the refusal, and never label a
+  component with a tax its rate does not support. Correct the documents the
+  preview lists in `open_documents`, then set the code inactive.
+
+Correcting the listed documents (the task item and the desktop's classify
+dialog show the same path):
+
+- Use the preview's `replacement`. With `kind: "existing"` it names a code
+  of the book (set it active first if its status is `inactive`). With
+  `kind: "create"`, send its `requests` in order: an account that an earlier
+  request creates appears in the tax-code body as `"$account:<code>"`;
+  replace it with the id that request returned. With
+  `replacement_unavailable`, Vibooks cannot name a code (for example the rate
+  fits no single provincial tax): ask the person, with their accountant,
+  which code the documents need. Never fall back to the book's own preset for
+  another tax, or to `GST5`, by judgment. `regional_registration_note: true`
+  means the book is not recorded as registered for that province's tax: ask
+  the person whether they are registered before charging it.
+- `correction: "replace"`: send the document's `:replace` action (invoices,
+  bills, expenses, sales receipts) with the replacement code on the lines and
+  **no date fields**, so the correction keeps the original's document and
+  posting dates. Paid documents are replaced the same way; their payments
+  stay applied.
+- `correction: "unapply_replace_apply"`: unapply the vendor credit, replace
+  it, then apply it again. `cancel_refunds_unapply_replace_apply`: cancel its
+  refunds first, then do the same.
+- `correction: "reverse_reenter"` (a credit note or a tax-coded journal
+  entry): `POST …/entries/{entry_id}:reverse` with `reversal_date` equal to
+  the original's posting date and the person's reason, then enter it again on
+  the same date with the replacement code.
+- Only when `period_closed` is true, send the preview's
+  `proposed_posting_date` (or use it as the `reversal_date`); the correction
+  then lands in that open period, and the old and new amounts may fall on
+  different returns. Reopening the period, where the book allows it, avoids
+  the split.
+- A document with `late_for_return_id` belongs to a filed period but was
+  posted after that return was filed; correct it the same way.
+- Lines dated before the first Vibooks return (`pre_history_lines`) are never
+  corrected and are not listed.
+- Then set the old code inactive
+  (`PATCH …/tax-codes/{tax_code_id} {status: "inactive"}`) and use the
+  replacement for new documents.
+
+The task item `tax_identity_province_mismatch` (a code that files a tax as
+another province would) follows the same correction path with its own
+`lines_after_cutoff` and `replacement`.
+
 ### QST input tax refunds claimed outside Québec
 
 A book outside Québec treats purchase QST as non-recoverable, so it sits in
