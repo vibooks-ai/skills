@@ -1017,7 +1017,10 @@ How Vibooks treats each tax:
   `separately_filed_tax_total`
 - PST and RST paid on purchases, and QST paid by a book outside Québec, cannot
   be claimed back: those purchase components carry `recoverable: false` and no
-  account, so the tax stays in the cost of what was bought
+  account, so the tax stays in the cost of what was bought; for a fixed asset,
+  enter that tax in the asset's register `cost` too (a 1,000.00 machine with
+  7% PST the book cannot recover has a register cost of 1,070.00), so the
+  register and its depreciation agree with the ledger
 - in a Canadian book every component reads `resolved_tax_identity`
   (`gst_hst`, `qst`, `pst`, `rst` or `unclassified`); a return lists any
   `unclassified` figures as such and never splits them
