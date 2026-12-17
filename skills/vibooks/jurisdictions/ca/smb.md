@@ -625,8 +625,15 @@ delivery separately, and never label email or portal delivery as paper. The
 ordinary 2026 CRA XML return remains unavailable
 until a final package for its intended 2027 processing window is separately
 verified. Do not describe a preview, saved PDF or XML as CRA accepted, or mark
-the year complete merely because totals balance. The verified RL-1 filing
-package remains unavailable.
+the year complete merely because totals balance.
+
+Vibooks produces no RL-1 slip or RL-1 XML: Revenu Québec accepts RL-1 slips
+made by software only from software it has authorized for the tax year (an
+authorization number on copies 1 and 2), and Vibooks is not authorized. The
+RL-1 preview is data to review. Tell the person to prepare the RL-1 slips and
+summary in Revenu Québec's My Account for businesses or on its RL-1 form (more
+than five slips must be filed online), or to have an authorized payroll
+provider produce them; never present a preview or a printout as an RL-1 slip.
 
 ### Employees Who Have Not Given Their SIN
 
