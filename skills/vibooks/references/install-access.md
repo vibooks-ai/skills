@@ -340,10 +340,10 @@ first use, follow the steps below in order; a first run needs nothing else.
    - trial: `POST /api/license/trial/eligibility` with
      `{"request_id": "<new uuid>"}` says whether a trial can start; then
      `POST /api/license/trial` with
-     `{"book_country": "<CA, US or another country code>", "request_id": "<new uuid>"}`.
-     Starting a trial is a confirmed action: the first answer is
-     `CONFIRMATION_REQUIRED` (step 6); after the person agrees, send the same
-     body again with the `confirmation_phrase` it gave. Then read
+     `{"book_country": "<CA, US or another country code>", "request_id": "<new uuid>", "reason": "<the person's words>"}`,
+     the same go-ahead as `vibooks-cli license start-trial --reason`: send it
+     only after the person agrees to start the trial (without `reason` the
+     answer is `CONFIRMATION_REQUIRED`, step 6). Then read
      `GET /api/license/status` and continue only when the license is active
    - `ops`, `describe` and `schema`: `GET /api/discovery` and its
      `learn_how_to_call`, then `GET /v1/describe?route=<path>&method=<METHOD>`
