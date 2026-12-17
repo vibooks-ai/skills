@@ -19,6 +19,7 @@ advice substitute.
 - Chart-of-accounts rules
 - Tax control accounts and tax codes
 - GST/HST returns
+- Provincial sales tax (QST, PST, RST)
 - Accountant handoff package
 - Suggested optional accounts
 - Account numbering guidance
@@ -986,10 +987,116 @@ Follow the generic tax-return workflow in
 - `adjustments` correct earlier returns: the person files those corrections
   with the CRA (My Business Account, Adjust a return), never on the current
   form
-- a combined GST+QST code produces one Vibooks return; the person files the
-  QST part separately with Revenu Québec
+- a Québec book's GST and QST: see Provincial Sales Tax (QST, PST, RST)
+  below
 - whether a filed return was prepared from a tax-account balance that held
   supplier advances or customer deposits is a question for the accountant
+
+## Provincial Sales Tax (QST, PST, RST)
+
+Provincial sales tax is a separate registration from GST/HST. Vibooks keeps it
+on the book as `regional_tax_registration_status` (`unknown`,
+`not_registered` or `registered`) for Québec (QST), British Columbia and
+Saskatchewan (PST) and Manitoba (RST); the answer is stored with the province
+it was given for. Ask the person; never infer it from GST/HST registration.
+`unknown` is always accepted. When country defaults are applied, an
+`unknown` QST answer follows the GST/HST answer, and an `unknown` PST or RST
+answer sets up purchases only (the tax paid stays in cost, nothing is charged
+on sales) until the person answers.
+
+How Vibooks treats each tax:
+
+- in a Québec book, GST and QST are reported together on one return with
+  Revenu Québec; a return's `totals_by_tax` gives the `gst_hst` and `qst`
+  figures, and `net_tax` is their sum
+- PST and RST, and QST in a book outside Québec, are filed with the province,
+  not on the GST/HST return: their sales components carry
+  `filed_separately: true` and post to their own `tax_payable` account
+  (`PST Payable`, `RST Payable`, `QST Payable`); the return never reports,
+  settles or nets them, and the tax summary shows them as
+  `separately_filed_tax_total`
+- PST and RST paid on purchases, and QST paid by a book outside Québec, cannot
+  be claimed back: those purchase components carry `recoverable: false` and no
+  account, so the tax stays in the cost of what was bought
+- in a Canadian book every component reads `resolved_tax_identity`
+  (`gst_hst`, `qst`, `pst`, `rst` or `unclassified`); a return lists any
+  `unclassified` figures as such and never splits them
+
+Return reads to act on (Canadian books only):
+
+- `tax_identity_review_needed` with `unclassified_tax_code_ids` or
+  `province_mismatch_tax_code_ids` on a draft: tell the person which codes are
+  involved before they rely on the GST and QST figures; do not split
+  `unclassified` figures yourself
+- a code in `province_mismatch_tax_code_ids` files QST as another province
+  would; nothing is rewritten, so set it inactive and use a code that fits
+  the book's province
+- `identity_review_warning` with `next_action: "correct_with_cra"` on a filed
+  return: that return reported amounts on unidentified codes; if part of them
+  was provincial sales tax, the filed return is corrected with the CRA, never
+  by editing it in Vibooks
+- `totals_by_tax: null` on a return filed before 1.6.8 means "not recorded";
+  do not recompute it
+
+### Recording the provincial return payment
+
+Vibooks prepares and settles only the GST/HST return. When the person files
+the PST or RST return with the province (or QST outside Québec with Revenu
+Québec) and pays it, record the payment with a manual journal entry dated the
+payment date:
+
+- debit the provincial payable account (for example `PST Payable`) by the
+  amount filed
+- credit the bank account by the amount paid
+- credit `Other Income` with any commission the province allows for filing on
+  time (the payable is debited by the full amount filed, so the bank credit
+  plus the commission equals it)
+
+Tax accounts are not control roles, so this entry raises no control-account
+acknowledgement. Do not prepare a Vibooks tax return to pay provincial tax.
+
+### Non-standard registrations: hand-made codes
+
+The preset codes cover the common cases. For anything else, create the code
+through `POST /v1/books/{book_id}/tax-codes` with explicit `sales_rule` and
+`purchase_rule` components, setting `tax_identity`, `recoverable` and
+`filed_separately` on each component; every refusal names the component's
+field path (for example `sales_rule.components[1].tax_identity`). Rates are
+decimals (`0.050000` is 5%), and a `tax_identity` with a rate that is not a
+current rate for that tax is refused with `rate_inconsistent`. Set the book's
+province first: `tax_identity` is refused with `region_required` while it is
+unknown.
+
+- a Québec GST registrant that is not registered for QST: a purchase code
+  with GST recoverable on the GST/HST recoverable account and QST as
+  `tax_identity: "qst"`, `recoverable: false`, no account
+- a QST registrant that is not registered for GST/HST: the mirror case, with
+  QST reported and GST `recoverable: false`
+- PST registration with another province: a hand-made code with that
+  province's PST rate, `tax_identity: "pst"` and `filed_separately: true` on
+  its own payable account (for example `PST Payable (SK)`); its return note
+  names that province's ministry, not the book's
+
+A provincial component filed separately never shares an account with a tax
+reported on the GST/HST return.
+
+### QST input tax refunds claimed outside Québec
+
+A book outside Québec treats purchase QST as non-recoverable, so it sits in
+the cost of the line. When the person, registered for QST under the general
+system, claims the input tax refund on their QST return with Revenu Québec,
+record it with a manual journal entry dated the QST return's filing date:
+
+- debit the account the refund is received into, or `QST Payable` when the
+  refund reduces QST owing
+- credit the account that carries the cost: the same expense account for an
+  expensed purchase, or the asset account for inventory or a fixed asset
+
+A fixed asset's register `cost` cannot be changed after it is created, so the
+register and the ledger would then differ by the refund. Enter the asset's
+register cost net of the refund the person will claim when creating it. For an
+asset already created at the gross cost, ask the person to review it with
+their accountant.
 
 ## Accountant Handoff Package
 
