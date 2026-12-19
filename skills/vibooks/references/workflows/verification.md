@@ -583,9 +583,9 @@ Outstanding-item rules:
   month, so for a statement cycle that starts mid-month, for example the 15th,
   an entry dated from the 1st to the day before the cycle starts that is in
   the bank's opening balance shows as outstanding; explain this to the user
-  and never post a journal to make it disappear); check `presumed_cleared_items` on the first reconciliation, and
-  match an old cheque that cleared after the first line to its line instead of
-  leaving it presumed
+  and never post a journal to make it disappear); check
+  `presumed_cleared_items` on the first reconciliation, and match an old cheque
+  that cleared after the first line to its line instead of leaving it presumed
 - `LINE_MATCHED_TO_LATER_ENTRY` means a line is matched to an entry the books
   date after the statement date; correct the entry's date through its document
   workflow if it belongs in the period, otherwise expect the difference until
