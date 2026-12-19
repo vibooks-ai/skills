@@ -998,8 +998,9 @@ Follow the generic tax-return workflow in
   below
 - whether a filed return was prepared from a tax-account balance that held
   supplier advances or customer deposits is a question for the accountant
-- after the 1.6.9 upgrade (or the import of a book written before 1.6.9), a
-  hand-made combined code used earlier may show `filed_separately_since`, and
+- after the 1.6.9 upgrade, the import of a book written before 1.6.9, or
+  after a classification of a used code, a hand-made combined code used
+  earlier may show `filed_separately_since`, and
   the task item `filed_returns_included_provincial_tax` (task family
   `regional_sales_tax_setup_review`) lists the filed GST/HST returns that
   included its PST or RST, each return carrying `provincial_tax_included`.
