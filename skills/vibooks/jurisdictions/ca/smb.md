@@ -998,6 +998,28 @@ Follow the generic tax-return workflow in
   below
 - whether a filed return was prepared from a tax-account balance that held
   supplier advances or customer deposits is a question for the accountant
+- after the 1.6.9 upgrade (or the import of a book written before 1.6.9), a
+  hand-made combined code used earlier may show `filed_separately_since`, and
+  the task item `filed_returns_included_provincial_tax` (task family
+  `regional_sales_tax_setup_review`) lists the filed GST/HST returns that
+  included its PST or RST, each return carrying `provincial_tax_included`.
+  Tell the person:
+  - the province is owed the PST/RST for those periods, and the CRA received
+    it instead;
+  - correct those GST/HST returns with the CRA;
+  - check that the provincial return and remittance for those periods were
+    made to the province's ministry (BC, SK) or Manitoba Finance (MB).
+
+  Vibooks does not prepare the amendment. Never post a correcting entry on
+  your own. When the person and their accountant correct the return, the
+  usual entry moves the amount back from the GST/HST owing account to the
+  PST/RST payable account; any provincial payment is then recorded as in
+  Recording the provincial return payment below. Only after the person says
+  what they did, send
+  `POST /v1/books/{book_id}/tax-returns/{tax_return_id}:acknowledgeProvincialTax`
+  with the person's own words as `reason` (read the approval policy first: it
+  is `needs_confirmation`). Never acknowledge on the person's behalf without
+  that statement.
 
 ## Provincial Sales Tax (QST, PST, RST)
 
@@ -1090,15 +1112,25 @@ unknown.
 A provincial component filed separately never shares an account with a tax
 reported on the GST/HST return.
 
+In a BC, SK or MB book, a code made of the 5% GST and the province's own
+PST/RST rate (BC 7%, SK 6%, MB 7%) on separate tax-payable accounts, sent
+without `tax_identity`, comes back with the provincial component identified:
+`tax_identity` `pst` or `rst`, `filed_separately: true` on the sales side and
+`identity_source: "derived"`. Read the response; do not resend it with other
+values. Any other shape still needs explicit attributes.
+
 ### Classifying a hand-made code, and correcting documents when it is refused
 
 A code made by hand before 1.6.8 has components without `tax_identity`; in a
 Canadian book they read `resolved_tax_identity: "unclassified"`, and a draft
 return lists their figures as `unclassified`. The task item
 `unclassified_provincial_component` (task family
-`regional_sales_tax_setup_review`) names each such code. Only the person
-knows which tax each component is: ask them, never infer it from an account
-name or a rate.
+`regional_sales_tax_setup_review`) names each such code. Vibooks identifies
+the combined shape above itself; for any other code only the person knows
+which tax each component is, so ask them, and never infer it yourself from an
+account, a name or a rate. When the item carries `suggested_components`, show
+them to the person as Vibooks' suggestion, and send the classification only
+with the person's own reason.
 
 1. Preview with
    `POST /v1/books/{book_id}/tax-codes/{tax_code_id}:classify-components-preview`
