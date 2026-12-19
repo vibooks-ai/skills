@@ -637,7 +637,12 @@ Statement-balance direction rules:
 
 Before closing a period:
 
-1. run trial balance
+1. run trial balance; in a later fiscal year its revenue and expense accounts
+   hold the current fiscal year only, and earlier years' profit or loss is the
+   row with `line` `retained_earnings_earlier_years` (no account code), which
+   plus this year's net income equals the balance sheet's `retained_earnings`;
+   it is worked out at report time and needs no journal entry (a book that
+   posts closing entries has no such row)
 2. run balance sheet; it lists asset, liability and equity accounts only, and
    current earnings reach it through the `retained_earnings` line
 3. run income statement. `total_income` is operating revenue (always present,
