@@ -579,7 +579,11 @@ Outstanding-item rules:
   (`statement_lines_from`) and opening balance entries are presumed in the
   statement's opening balance; an entry dated in that month before the first
   line (a cheque written on the 30th that the bank pays next month) is
-  outstanding; check `presumed_cleared_items` on the first reconciliation, and
+  outstanding (known limit: Vibooks takes the statement period from that
+  month, so for a statement cycle that starts mid-month, for example the 15th,
+  an entry dated from the 1st to the day before the cycle starts that is in
+  the bank's opening balance shows as outstanding; explain this to the user
+  and never post a journal to make it disappear); check `presumed_cleared_items` on the first reconciliation, and
   match an old cheque that cleared after the first line to its line instead of
   leaving it presumed
 - `LINE_MATCHED_TO_LATER_ENTRY` means a line is matched to an entry the books
