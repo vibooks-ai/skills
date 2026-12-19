@@ -563,8 +563,9 @@ Outstanding-item rules:
 
 - a posted entry is cleared on the statement date only when a statement line of
   the account dated on or before that date is matched to it or covers it as an
-  exception; other entries dated on or after the account's first statement line
-  are listed in `outstanding_items` (create and detail reads)
+  exception; other entries dated in or after the first statement period (the
+  month of the account's first statement line) are listed in
+  `outstanding_items` (create and detail reads)
 - an outstanding cheque, payment or deposit is normal: do not create, move or
   reverse entries to make it disappear; it clears when the next statement's
   line is matched to it, and the earlier reconciliation keeps showing it as
@@ -574,11 +575,13 @@ Outstanding-item rules:
   correction workflow, never a balancing journal
 - an entry matched to a statement line, or covered by an exception, is cleared
   on that line's date wherever its own date falls; only unlinked entries dated
-  before the account's first statement line (`statement_lines_from`) and
-  opening balance entries are presumed in the statement's opening balance;
-  check `presumed_cleared_items` on the first reconciliation, and match an old
-  cheque that cleared after the first line to its line instead of leaving it
-  presumed
+  before the first day of the month of the account's first statement line
+  (`statement_lines_from`) and opening balance entries are presumed in the
+  statement's opening balance; an entry dated in that month before the first
+  line (a cheque written on the 30th that the bank pays next month) is
+  outstanding; check `presumed_cleared_items` on the first reconciliation, and
+  match an old cheque that cleared after the first line to its line instead of
+  leaving it presumed
 - `LINE_MATCHED_TO_LATER_ENTRY` means a line is matched to an entry the books
   date after the statement date; correct the entry's date through its document
   workflow if it belongs in the period, otherwise expect the difference until
@@ -641,7 +644,10 @@ Before closing a period:
    0.00 when there is none); interest, FX gains and other non-operating income
    are in `other_income` / `total_other_income` after operating expenses. An
    account whose report category is `revenue`, `sales` or `operating_revenue`
-   always counts as operating revenue. `gross_profit` = `total_income` −
+   always counts as operating revenue, and an expense account whose report
+   category is `operating_expenses` or `operating_expense` always counts as an
+   operating expense (never other expenses or cost of sales, whatever its name
+   says). `gross_profit` = `total_income` −
    `total_cost_of_sales`; `net_income` = `total_income` +
    `total_other_income` − `total_expenses`. An opening balance entered with a
    date inside a cash flow or equity rollforward period appears on its own

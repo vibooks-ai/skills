@@ -646,7 +646,12 @@ Common patterns:
 - operating revenue: `revenue`, `credit`, `revenue`
 - other income: `revenue`, `credit`, `other_income`
 - cost of goods sold: `expense`, `debit`, `cost_of_sales`
-- normal operating expenses: `expense`, `debit`, `expense`
+- normal operating expenses: `expense`, `debit`, `operating_expenses`; this
+  category keeps the account under operating expenses on the Profit and Loss
+  whatever its name says (a "Payroll Tax Expense" or "Direct Cost Labor"
+  account); with a general category such as `expense` the report places the
+  account by words in its code and name ("tax expense", "interest expense",
+  "direct cost" move it to other expenses or cost of sales)
 - bank fees, interest expense, and FX loss: `expense`, `debit`,
   `other_expense`
 
