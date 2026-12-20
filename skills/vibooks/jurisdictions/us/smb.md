@@ -200,10 +200,16 @@ without it gets the task "Set the tax classification".
   `present_by_key`, `present_by_code`, `present_by_name`, `present_by_role`,
   `present_by_name_other_section` or `missing` with a proposed free code, plus
   the existing accounts no row matched. It writes nothing. Each existing
-  account serves at most one row, and an account at a template code serves
-  that row only when its kind and name fit (1700 Employee Advances is not
-  Loans to Shareholders), so a row shown `missing` next to such an account is
-  a real gap to decide on.
+  account serves at most one row, and a code alone never matches: an account
+  at a template code serves that row only when its role or its name says
+  what the row is (1700 Employee Advances is not Loans to Shareholders, 3300
+  Treasury Stock is not Dividends Paid, 3000 Opening Balance Equity is not
+  Common Stock). Such an account is listed in `unmatched_existing` with
+  `role: same_code`, the row's `template_key` and a `reason`
+  (`name_says_other` with the `reason_word`, `name_does_not_say`,
+  `row_served_by_other`, ...). The row stays `missing` with another code; if
+  the account really is that row, leave the row out of `account_keys` and set
+  the account's line with the tax-lines PUT below.
 - `POST /v1/books/{book_id}/chart-template:apply` with the same inputs, the
   preview's `plan_digest`, optional `account_keys` (the missing rows to
   create; the default set otherwise) and `map_matched_accounts` creates only
