@@ -16,6 +16,7 @@ This profile is not a full 50-state filing handbook.
 - Evidence sufficiency and statement rules
 - Current-product routing
 - Chart-of-accounts rules
+- Tax classification, US chart template and tax return lines
 - Tax control accounts and tax codes
 - Accountant handoff package
 - Account numbering guidance
@@ -123,16 +124,25 @@ or applicable tax documentation remains unclear, keep the affected check
 On the current shipped product, the United States is not yet a first-class
 official jurisdiction preset. Use this routing:
 
-1. create the company and book with `country = US`
+1. create the company and book with `country = US` and, when the person
+   knows it, the federal tax classification `tax_entity_type`
+   (`sole_proprietorship`, `partnership`, `s_corporation`, `c_corporation`;
+   a single-member LLC is `sole_proprietorship` unless it elected corporate
+   treatment, a multi-member LLC is `partnership` unless it elected corporate
+   treatment)
 2. set the true operating currency, usually `USD`
 3. choose the nearest official Vibooks industry preset when one clearly fits
-4. review the chart of accounts and add only the real federal, state, local,
-   payroll, and industry balances the book actually needs
+4. preview and apply the US small-business chart template (see "Tax
+   Classification, US Chart Template And Tax Return Lines" below), then add
+   only the real federal, state, local, payroll, and industry balances the
+   book actually needs
 5. configure sales-tax master data only after the real state or local
    registration footprint is known
 
 Do not claim that Vibooks has a built-in all-states US tax engine unless the
-shipped product actually exposes one.
+shipped product actually exposes one. Vibooks prepares no federal or state
+return: the Tax Return Lines report groups book amounts by return line for the
+person's tax preparer.
 
 The Overview's income-tax estimate uses only the rate the person sets
 (`income_tax_estimate` in the book settings); Vibooks has no US default rate
@@ -172,6 +182,67 @@ include:
 
 Do not create these just because they are common in US books. Create them only
 when the real book needs them.
+
+## Tax Classification, US Chart Template And Tax Return Lines
+
+The book's `tax_entity_type` decides which chart template rows and which
+return's lines apply. Never guess it: ask the person, or their tax preparer,
+which federal return the business files. Changing it on an existing book is a
+settings change (`PATCH /v1/books/{book_id}/settings`, admin authority, with
+the book's approval rules); the chart template never writes it. A US book
+without it gets the task "Set the tax classification".
+
+**Chart template** (`template_id = us_smb_chart`, 4-digit codes):
+
+- `POST /v1/books/{book_id}/chart-template:preview` with `partners` (names,
+  for a partnership) and `sales_tax_states` (USPS codes of the states the
+  business is registered in) returns the plan: each template row is
+  `present_by_key`, `present_by_code`, `present_by_name`, `present_by_role`,
+  `present_by_name_other_section` or `missing` with a proposed free code, plus
+  the existing accounts no row matched. It writes nothing.
+- `POST /v1/books/{book_id}/chart-template:apply` with the same inputs, the
+  preview's `plan_digest`, optional `account_keys` (the missing rows to
+  create; the default set otherwise) and `map_matched_accounts` creates only
+  missing accounts. It never renames, recodes, reclassifies or deactivates an
+  existing account. A different input after the preview is refused with
+  `CHART_TEMPLATE_PLAN_STALE`; preview again. Run it again at any time: it
+  creates nothing that is already there.
+- Pass `sales_tax_states` only for states with a real registration; the plan
+  matches existing `Sales Tax Payable - <state>` accounts by name.
+- Keep distributions or draws in their own debit-normal equity account; one
+  account that receives both contributions and distributions can carry only
+  its net on a return line.
+
+**Tax return lines** (line sets `us_sch_c`, `us_1065`, `us_1120s`,
+`us_1120`; tax years 2025 and 2026):
+
+- Each account has a default line from its template row or its type and
+  report category. Read the effective mappings with
+  `GET /v1/books/{book_id}/tax-lines/{line_set}/mappings`
+  (`filter=unmapped` lists what still needs a line).
+- Change one account with
+  `PUT /v1/books/{book_id}/accounts/{account_id}/tax-lines/{line_set}`
+  (`{"activity": {"line_key": ...}}` or `{"balance": ...}`; `null` returns
+  the part to its default; `line_key = not_on_return` with a `reason` for an
+  amount the return does not carry, such as federal income tax expense of a C
+  corporation). Change many at once, all or none, with
+  `POST /v1/books/{book_id}/tax-lines/{line_set}:batchSet`.
+- `GET /v1/books/{book_id}/reports/tax-lines?fiscal_year_id=...` returns the
+  fiscal year by line (JSON, `format=csv` or `format=xlsx`), the accounts
+  behind each amount, the unmapped accounts, the equity activity and a
+  reconciliation to book net income. The year must be a fiscal year of the
+  book. Pick the line set's tax year from the year the return is for.
+- Review notes (book depreciation, 50% meals, charitable limits and others)
+  mark amounts the preparer adjusts. They are book amounts, not tax amounts.
+- Do not post closing entries to move distributions into capital: an entry
+  only between equity accounts is left out of equity activity, but a combined
+  closing entry that also closes income and expense accounts is not, and it
+  hides the distributions from the year.
+- Sales tax stays a liability. A seller-imposed sales tax that belongs in gross
+  receipts is out of scope; tell the preparer.
+
+Never say Vibooks "prepared", "completed" or "filed" a return. Say the report
+"groups the book's amounts by return line for your tax preparer".
 
 ## Tax Control Accounts And Tax Codes
 
@@ -239,6 +310,11 @@ Use `post-api-admin-export-accountant-package` when the accountant needs files:
   year` for year-end handoff or `Fiscal year to date` for interim review, then
   leave all workpapers selected or clear reports the accountant did not request
 
+For a US book the default package also has the `tax_lines` section ("Tax
+return lines"): the Tax Return Lines report of the fiscal year, available when
+the date range is exactly one fiscal year and the book has a tax
+classification; otherwise the section says why it is not available.
+
 Do not claim that the package files income tax, payroll tax, sales tax, 1099, or
 other US returns.
 
@@ -257,6 +333,11 @@ QuickBooks guidance is:
 - `60000-69999`: operating expenses or overhead
 - `70000-79999`: other income
 - `80000-89999`: other expenses
+
+The US chart template uses 4-digit codes (1000 assets, 2000 liabilities,
+3000 equity, 4000 income, 5000 cost of goods sold, 6000 expenses, 7000 other
+income and expenses). In a book numbered another way it proposes the next free
+code in the row's range and never renumbers.
 
 Do not renumber an existing clean chart solely to fit a template.
 
