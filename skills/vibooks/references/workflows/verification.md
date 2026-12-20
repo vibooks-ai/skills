@@ -125,6 +125,12 @@ The summary exposes, per tax code:
 - `invoice_rate_groups` for source-document, per-tax-code review of
   invoice-rate VAT/GST/consumption-tax totals
 
+The summary's totals add up every posted line through `as_of`, including tax a
+filed return already reported. When the person asks what is still owed or to
+be filed, give `totals.unfiled_tax_owing_total` (what the next return would
+settle: activity from `totals.unfiled_since` plus late entries in filed
+periods), not `tax_owing_total`.
+
 For VAT/GST/consumption-tax profiles, use these fields to prepare review
 workpapers. Keep statutory tax codes on the source documents, and use the
 source document and evidence review to explain any override or partial
