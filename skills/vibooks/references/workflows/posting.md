@@ -156,16 +156,23 @@
   line needs the person's go-ahead first: ask in one sentence and send their
   words as `reason` (see Approvals in `references/install-access.md`)
 - a tax code's rate, direction and accounts never change once it is used in
-  posted entries (`TAX_CODE_LOCKED`); posted documents keep the tax they
-  posted. To correct a wrong rate from now on, supersede the code with the
+  posted entries (`TAX_CODE_LOCKED`); every tax code read says so with
+  `posting_locked: true` (read it; drafts never lock a code), and posted
+  documents keep the tax they posted. To correct a wrong rate from now on,
+  supersede the code with the
   person's go-ahead: `POST /v1/books/{book_id}/tax-codes/{tax_code_id}:supersede`
   with `rate` as a fraction (`0.1035` for 10.35%; optional `code`, default the
   old code with `-2`, and `name`) or with `replacement_tax_code_id` (an active
   code serving the same sides). A code with several taxes or provincial
   attributes takes `sales_rule` and `purchase_rule` instead of `rate`
-  (`TAX_CODE_RULES_REQUIRED`). The old code becomes inactive and item defaults
-  move to the replacement (`items_moved`); drafts and recurring templates that
-  name the old code are not changed: switch their lines to the replacement.
+  (`TAX_CODE_RULES_REQUIRED`). Before asking, read `GET …/tax-codes/{tax_code_id}`
+  and tell the person what `open_uses` counts will move. The old code becomes
+  inactive; item defaults, unposted draft entries and recurring templates move
+  to the replacement (`items_moved`, `draft_entries_moved`,
+  `recurring_templates_moved`). A draft or template whose line carries a stored
+  `tax_detail` (amounts computed at the old rate) stays on the old code and is
+  listed in `draft_entries_not_moved` / `recurring_templates_not_moved`: edit
+  each with the person before it is used.
   Documents already posted at the wrong rate are corrected separately (void,
   replace or credit note), only with the person's approval. A code not yet used
   is corrected with `PATCH …/tax-codes/{tax_code_id}`
