@@ -996,6 +996,11 @@ Follow the generic tax-return workflow in
   form
 - a Québec book's GST and QST: see Provincial Sales Tax (QST, PST, RST)
   below
+- after filing, record the remittance to the CRA (or Revenu Québec for a
+  Québec book's GST/QST return) with `tax-returns/{id}:recordPayment`
+  (`kind: payment`), and a refund the CRA pays with `kind: refund`; link a
+  payment already entered as an expense with `:linkPayment`. Tax agencies are
+  for US books only; a Canadian book keeps one return
 - whether a filed return was prepared from a tax-account balance that held
   supplier advances or customer deposits is a question for the accountant
 - after the 1.6.9 upgrade, the import of a book written before 1.6.9, or

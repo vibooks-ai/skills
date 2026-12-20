@@ -296,9 +296,26 @@ Rules:
   its `reactivate_account` call or create the account its `create_account`
   body describes (GST/HST Owing; GST/QST Owing in a Québec book; 未払消費税等
   (Consumption Tax Owing) in Japan) with `POST /v1/books/{book_id}/accounts`
-- record the payment or refund on the day it happens (an expense, payment or
-  bank-line `:create-entry` whose line is that liability) and match the
-  statement line to it
+- filing a tax return records what is owed; paying it is a separate step.
+  After filing, record the payment with
+  `tax-returns/{id}:recordPayment` (`kind` `payment` or `refund`, the date,
+  the bank, card or cash account, the amount; a discount or penalty only with
+  the amount and the account the person names), then match the statement
+  line to the entry it posts. If the person already recorded the payment as
+  an expense or journal entry, link it with `:linkPayment` from the return's
+  `payment_candidates` instead of recording it twice; `:unlinkPayment`
+  removes a wrong link. Only link an entry that actually paid (or received)
+  the tax: reversal entries and tax-coded document lines are refused as
+  payments. The return's `payment_status` (`nothing_due`, `open`,
+  `partially_settled`, `settled`, `overpaid`) and `open_balance` say what is
+  left; returns filed before 1.6.9 read `payment_status: not_tracked`. The
+  tax summary's `filed_unpaid_total` and `filed_refund_due_total` are what
+  filed returns still owe or are owed
+- a draft that should not be filed is discarded with
+  `DELETE /v1/books/{book_id}/tax-returns/{id}`; a filed return is reversed,
+  never deleted. While a payment or link stands, a return's settlement
+  account cannot change (`TAX_RETURN_HAS_PAYMENTS`): reverse the payment
+  entry or remove the link first
 - `:refresh` accepts `offset_account_id` to change the settlement account of a
   draft or reversed return
 - `tax_return_cash_settlement_review` (task, `High`: the tax still owed may be
@@ -1099,6 +1116,14 @@ vibooks-cli invoke get-v1-books-book-id-reports-general-ledger --path bookId=BOO
 vibooks-cli invoke get-v1-books-book-id-reports-income-statement --path bookId=BOOK_ID --query date_from=2026-01-01 --query date_to=2026-01-31 --query group_by_dimension_id=DIMENSION_ID
 vibooks-cli invoke get-v1-books-book-id-reports-trial-balance --path bookId=BOOK_ID --query as_of=2026-01-31 --query dimension_filter=DIMENSION_ID:DIMENSION_VALUE_ID
 ```
+
+The book's `accounting_method` (`not_set`, `accrual` or `cash`; set at book
+creation or in the book settings, and only from the person's answer) sets the
+default basis of the trial balance, income statement, balance sheet, their
+PDF, the accountant package and the Tax Return Lines report. Read
+`basis_source` in each response (`request`, `book_default` or
+`product_default`) and send `basis` when the person asks for a specific one;
+`not_set` reads as accrual.
 
 When a user needs a PDF, use the live-discovered
 `POST /v1/books/{book_id}/report-artifacts:render` contract. It returns the

@@ -2311,15 +2311,17 @@ activity or a later run covers it.
 - loan proceeds: debit bank, credit loan payable
 - loan repayment: prefer `expense`; debit loan principal, debit interest
   expense if any, and credit bank for the full payment
-- tax remittance: prefer `expense`; debit the tax settlement account or other
-  tax liability being settled and credit bank or cash. For a refund from the
-  authority, prefer `bank-deposits` with the settlement account as the source
-  line
+- tax remittance of a filed sales tax return: prefer
+  `tax-returns/{id}:recordPayment` (kind `payment` or `refund`). Other tax
+  remittances: prefer `expense`; debit the tax liability being settled and
+  credit bank or cash; for a refund from the authority, prefer
+  `bank-deposits` with the liability as the source line
 - tax return preparation: prefer `tax-returns`; filing moves the reported tax
   out of the tax accounts into the settlement liability (the `recommended`
   row of `tax-returns:settlementAccounts`, never a bank, card or
-  customer/vendor account); record the payment separately on its own date
-  (see Tax Returns in `references/workflows/verification.md`)
+  customer/vendor account); record the payment or refund afterwards with
+  `tax-returns/{id}:recordPayment`, or link one already recorded with
+  `:linkPayment` (see Tax Returns in `references/workflows/verification.md`)
 - debit-card purchase: prefer `expense`; economically it debits expense,
   prepaid, inventory, fixed asset, liability settlement, or equity draw lines
   and credits bank

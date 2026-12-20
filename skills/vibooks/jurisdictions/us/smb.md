@@ -18,6 +18,7 @@ This profile is not a full 50-state filing handbook.
 - Chart-of-accounts rules
 - Tax classification, US chart template and tax return lines
 - Tax control accounts and tax codes
+- Sales tax agencies, returns and payments
 - Accountant handoff package
 - Account numbering guidance
 - Units of measure
@@ -58,6 +59,11 @@ cash-basis bookkeeping.
 
 Treat that as a Vibooks operating default for management books, not as a claim
 that every US authoritative reporting or tax basis requires accrual.
+
+Record the person's answer as the book's `accounting_method` (`accrual` or
+`cash`; leave `not_set` until they answer); reports then default to it (see
+`basis_source` in `references/workflows/verification.md`). The ledger itself
+always records on accrual.
 
 Use `cash` only when one of these is clearly true:
 
@@ -289,6 +295,58 @@ Rules:
 If the business has marketplace facilitator, exemption certificate, resale,
 manufacturer exemption, or multi-state nexus complexity, stop and ask before
 creating the tax model.
+
+## Sales Tax Agencies, Returns And Payments
+
+Prepare, file and pay sales tax returns as in Tax Returns of
+`references/workflows/verification.md` (`:recordPayment`, `:linkPayment`).
+
+A business that files with one agency can keep one combined return and one
+settlement liability (`Sales Tax Owing`). A business that files with more
+than one agency (for example the CDTFA in California and the Department of
+Revenue in Washington):
+
+- create one tax agency per agency
+  (`POST /v1/books/{book_id}/tax-agencies` with `code`, `name`, `region`, and
+  `create_settlement_account: {}` for its own settlement liability, or an
+  existing liability the person names), then assign every tax code part
+  (`GET .../tax-agencies:assignments`, `POST .../tax-agencies:assign`), active
+  and inactive codes alike. Never guess an agency from a code's name or rate:
+  ask the person. A new tax code in such a book names its `agency_id` (or one
+  per component)
+- each return then names its `agency_id` and settles into that agency's
+  account; omit `offset_account_id`. Agency returns wait until every part
+  has an agency (`TAX_AGENCY_ASSIGNMENT_INCOMPLETE`, task
+  `tax_agency_setup`, item `assignment_incomplete`)
+
+To move to agencies in a book that filed combined returns:
+
+- file the last combined return in this version, through a date where the
+  agencies' periods end, and discard any combined draft
+  (`DELETE /v1/books/{book_id}/tax-returns/{id}`)
+- read `GET .../tax-agencies` → `cutover_readiness`, tell the person the
+  cut-over date (the day after that return), then create the agencies. A
+  return filed by an earlier version is reversed and filed again first
+  (`reason` `filed_before_this_version`)
+
+Agency returns start on or after the cut-over. Vibooks never divides a
+combined return between agencies. Anything dated before the cut-over that is
+posted later shows in the tax summary's `combined_refiling` and in the task
+item `combined_refiling_needed`: reverse the latest combined return and file
+it again, and tell the person it is not on any agency return, so they report
+it to the state themselves. If a state's period started before the cut-over,
+the first agency return covers only the days from the cut-over
+(`coverage_start`); the person adds the earlier days from the combined
+returns.
+
+A part already reported on an agency return moves to another agency only
+through a replacement tax code (`tax-codes/{id}:supersede`). A tax code whose
+parts go to different agencies (for example a Colorado state + Denver code)
+needs one account per agency's component; if Vibooks refuses an assignment
+for a shared account (`TAX_CODE_AGENCY_ACCOUNT_SHARED`), replace the code by
+rules with separate accounts. If a return is refused because a document's tax
+part can't be determined (`TAX_AGENCY_PART_UNDETERMINED`, naming the
+document), correct that document; never move the amount by a journal guess.
 
 ## Accountant Handoff Package
 
