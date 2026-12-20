@@ -161,18 +161,26 @@
   documents keep the tax they posted. To correct a wrong rate from now on,
   supersede the code with the
   person's go-ahead: `POST /v1/books/{book_id}/tax-codes/{tax_code_id}:supersede`
-  with `rate` as a fraction (`0.1035` for 10.35%; optional `code`, default the
-  old code with `-2`, and `name`) or with `replacement_tax_code_id` (an active
-  code serving the same sides). A code with several taxes or provincial
-  attributes takes `sales_rule` and `purchase_rule` instead of `rate`
-  (`TAX_CODE_RULES_REQUIRED`). Before asking, read `GET …/tax-codes/{tax_code_id}`
-  and tell the person what `open_uses` counts will move. The old code becomes
-  inactive; item defaults, unposted draft entries and recurring templates move
-  to the replacement (`items_moved`, `draft_entries_moved`,
-  `recurring_templates_moved`). A draft or template whose line carries a stored
-  `tax_detail` (amounts computed at the old rate) stays on the old code and is
-  listed in `draft_entries_not_moved` / `recurring_templates_not_moved`: edit
-  each with the person before it is used.
+  with `rate` as a fraction (`0.1035` for 10.35%: the new code copies the old
+  one's rules, treatment, accounts and stated identity, and changes only the
+  rate; optional `code`, default the old code with `-2`, and `name`, default the
+  old name marked "(corrected)"; refer to codes by id or code) or with
+  `replacement_tax_code_id` (an active code serving the same sides, never one
+  that was itself replaced). A code with several taxes on one side, or with
+  different sales and purchase rates, takes `sales_rule` and `purchase_rule`
+  instead of `rate` (`TAX_CODE_RULES_REQUIRED`). Before asking, read
+  `GET …/tax-codes/{tax_code_id}` and tell the person what `open_uses` counts
+  will move and how many stay for review. The old code becomes inactive; item
+  defaults, unposted draft entries and recurring templates move to the
+  replacement (`items_moved`, `draft_entries_moved`,
+  `recurring_templates_moved`), and a moved draft's open posting approval
+  expires (ask for a new one). A draft or template that already holds amounts
+  at the old rate (a line on the code with a stored `tax_detail` or a typed
+  `tax_amount_override`, or an untagged line on one of the code's tax accounts,
+  such as a hand-typed tax leg) stays on the old code and is listed in
+  `draft_entries_not_moved` / `recurring_templates_not_moved`: correct each
+  with the person before it is used (posting it is refused
+  `TAX_CODE_INACTIVE` until then).
   Documents already posted at the wrong rate are corrected separately (void,
   replace or credit note), only with the person's approval. A code not yet used
   is corrected with `PATCH …/tax-codes/{tax_code_id}`
