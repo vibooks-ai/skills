@@ -176,8 +176,8 @@
   `recurring_templates_moved`), and a moved draft's open posting approval
   expires (ask for a new one). A draft or template that already holds amounts
   at the old rate (a line on the code with a stored `tax_detail` or a typed
-  `tax_amount_override`, or an untagged line on one of the code's tax accounts,
-  such as a hand-typed tax leg) stays on the old code and is listed in
+  `tax_amount_override`, or a line on one of the code's tax accounts, untagged
+  or tagged with the code, such as a hand-typed tax leg) stays on the old code and is listed in
   `draft_entries_not_moved` / `recurring_templates_not_moved`: correct each
   with the person before it is used (posting it is refused
   `TAX_CODE_INACTIVE` until then).
