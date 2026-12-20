@@ -288,6 +288,13 @@ direct mutation of Vibooks storage.
   matching public companion docs for the rest of the current session
 - use `vibooks-cli` and official Vibooks HTTP API endpoints for bookkeeping,
   verification, token enrollment, and self-description
+- send only the fields and query parameters an operation declares; on
+  `UNKNOWN_FIELD` or `READ_ONLY_FIELD`, nothing was recorded: read every
+  `details[]` entry's `declared_fields`, choose by meaning (a
+  `suggested_field` is only a spelling match), fix all of them, and tell the
+  person when no declared field means what was intended; tax rates are
+  fractions (`TAX_RATE_NOT_A_FRACTION`, `TAX_CODE_RATE_INVALID`), see the
+  request rules in `references/workflows/posting.md`
 - do not open, query, or mutate the Vibooks database directly, and never attach,
   import or restore its data file (`vibooks.db`, `-wal`, `-shm`) as a document
 - do not edit files under the runtime or data directories to bypass period

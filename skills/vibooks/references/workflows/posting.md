@@ -2,6 +2,7 @@
 
 ## Contents
 
+- Request rules
 - Hard accounting rules
 - Source-document extraction and visual confirmation
 - Resource-creation defaults
@@ -16,6 +17,33 @@
 - Advances and deposits outside tax accounts
 - Common posting patterns
 - Opening balances
+
+## Request Rules
+
+- Send only the body fields and query parameters the operation declares
+  (`/v1/schemas/{name}`, `/v1/describe`, or `vibooks_schema`). Anything else is
+  refused with `UNKNOWN_FIELD`, and nothing was recorded or computed. One
+  refusal lists every problem: fix them all before retrying, and never retry
+  the same request.
+- For each `details[]` entry, read `declared_fields` (and `declared_at` when it
+  is set) and choose the field whose **meaning** is what you intended.
+  `suggested_field` is only an `_id` or spelling-variant match; check it
+  against the schema before you resend it. If no declared field means what you
+  intended, the operation does not support it: tell the person instead of
+  guessing. `not_supported` means the field was removed; the message names what
+  to use.
+- Fields you read from a record (`id`, totals, `status`) are not part of a
+  write: drop them. Send read-only fields (`tax_detail`, `tax_treatment`) only
+  unchanged. `READ_ONLY_FIELD` means you changed a value Vibooks calculates; the
+  refusal shows the stored and the sent value.
+- Tax rates are fractions (7.75% is `0.0775`). `TAX_RATE_NOT_A_FRACTION` gives
+  the corrected value when there is one; confirm it with the person.
+- `TAX_CODE_RATE_INVALID` means the tax code itself was saved with a percent in
+  a fraction's place (`7.75` for 7.75%); Vibooks will not compute tax from it for
+  a new document. The tax-code reads flag such a code `rate_not_a_fraction`.
+  Ask the person to confirm the intended rate, then supersede the code with the
+  corrected fraction (`POST /v1/books/{bookId}/tax-codes/{taxCodeId}:supersede`);
+  existing documents, filings and amount-based credit notes keep working.
 
 ## Hard Accounting Rules
 
