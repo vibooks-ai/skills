@@ -199,7 +199,11 @@ without it gets the task "Set the tax classification".
   business is registered in) returns the plan: each template row is
   `present_by_key`, `present_by_code`, `present_by_name`, `present_by_role`,
   `present_by_name_other_section` or `missing` with a proposed free code, plus
-  the existing accounts no row matched. It writes nothing.
+  the existing accounts no row matched. It writes nothing. Each existing
+  account serves at most one row, and an account at a template code serves
+  that row only when its kind and name fit (1700 Employee Advances is not
+  Loans to Shareholders), so a row shown `missing` next to such an account is
+  a real gap to decide on.
 - `POST /v1/books/{book_id}/chart-template:apply` with the same inputs, the
   preview's `plan_digest`, optional `account_keys` (the missing rows to
   create; the default set otherwise) and `map_matched_accounts` creates only
