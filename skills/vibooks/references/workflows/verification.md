@@ -144,9 +144,12 @@ package, pass repeated `sections` values for only the needed workpapers so the
 JSON payload and workbook tabs match the selected report pack.
 Leave `basis` unset for the default accrual-basis package. Pass `basis = cash`
 or `basis = tax` only when the accountant explicitly requests that basis; it
-applies to the included Profit and Loss and Balance Sheet sections, while other
-workpapers remain source-based or accrual-oriented review schedules. Tax basis
-currently resolves through the cash-basis view plus tax adjustments.
+applies to the included Trial Balance, Profit and Loss and Balance Sheet
+sections, which then agree with each other, while the general ledger and
+journal entries stay the source entries (accrual) on every basis, as the
+workbook cover and general ledger sheet say, and other workpapers remain
+source-based or accrual-oriented review schedules. Tax basis currently resolves
+through the cash-basis view plus tax adjustments.
 
 When the accountant needs downloadable workpapers, use
 `post-api-admin-export-accountant-package` for the same date range. Prefer
@@ -647,7 +650,11 @@ Before closing a period:
    plus this year's net income equals the balance sheet's `retained_earnings`;
    it is worked out at report time and needs no journal entry (in a book that
    posts closing entries the row is zero, and left out, once the earlier years
-   are closed)
+   are closed). The trial balance takes the same `basis` as the balance sheet
+   and income statement (`accrual` by default, `cash` or `tax`); on `cash` or
+   `tax` it carries the cash-basis balances those reports use, so run all three
+   on the book's reporting basis and they agree, and the earlier-years row then
+   holds the cash-basis earnings of earlier fiscal years
 2. run balance sheet; it lists asset, liability and equity accounts only, and
    current earnings reach it through the `retained_earnings` line
 3. run income statement. `total_income` is operating revenue (always present,
@@ -1079,6 +1086,7 @@ Useful report commands:
 
 ```bash
 vibooks-cli invoke get-v1-books-book-id-reports-trial-balance --path bookId=BOOK_ID --query as_of=2026-01-31
+vibooks-cli invoke get-v1-books-book-id-reports-trial-balance --path bookId=BOOK_ID --query as_of=2026-01-31 --query basis=cash
 vibooks-cli invoke get-v1-books-book-id-reports-balance-sheet --path bookId=BOOK_ID --query as_of=2026-01-31
 vibooks-cli invoke get-v1-books-book-id-reports-income-statement --path bookId=BOOK_ID --query date_from=2026-01-01 --query date_to=2026-01-31
 vibooks-cli invoke get-v1-books-book-id-reports-general-ledger --path bookId=BOOK_ID --query date_from=2026-01-01 --query date_to=2026-01-31
