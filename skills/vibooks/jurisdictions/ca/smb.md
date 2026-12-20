@@ -1211,7 +1211,9 @@ dialog show the same path):
   corrected and are not listed.
 - Then set the old code inactive
   (`PATCH …/tax-codes/{tax_code_id} {status: "inactive"}`) and use the
-  replacement for new documents.
+  replacement for new documents, or supersede it in one step
+  (`POST …/tax-codes/{tax_code_id}:supersede {replacement_tax_code_id}`),
+  which also moves item defaults to the replacement.
 
 The task item `tax_identity_province_mismatch` (a code that files a tax as
 another province would) follows the same correction path with its own
