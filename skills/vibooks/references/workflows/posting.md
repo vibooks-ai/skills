@@ -346,8 +346,13 @@ Choose the first-class sale before preparing lines:
   only when the evidence or the person confirms it. Applying settles AR and
   does not recognize the sale a second time. The same holds for bills:
   `workspaces/pay-bills` for the vendor, then a `payment` with `applications`
-- the workspaces list every open invoice (bill) issued on or before the
-  payment date; later ones are only counted (`later_documents`). An
+- the workspaces list every open invoice (bill) on the account
+  (`ar_account_id` / `ap_account_id`, by default the party's or the book's)
+  issued on or before the payment date; later ones are only counted
+  (`later_documents`). A document on another control account is paid by a
+  receipt (payment) on that account: on `AR_ACCOUNT_MISMATCH` or
+  `AP_ACCOUNT_MISMATCH`, send the `ar_account_id` (`ap_account_id`) the
+  refusal names. An
   opening-balance entry with an amount left to collect is listed in
   `opening_balances` and never suggested: to collect it, send that item as
   `{opening_balance_entry_id, amount}`
