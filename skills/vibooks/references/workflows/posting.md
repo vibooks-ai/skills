@@ -62,6 +62,11 @@
     `country` and `status`;
   - an FX remeasurement takes `as_of`, `rates` and `rate_source` only (its
     journal's source reference is set for you);
+  - a new pay-statement profile is always active: leave out `status`;
+  - a pay-statement correction preview takes the correction without
+    `correction_fingerprint`; send the fingerprint it returns only to
+    `commit-correction`;
+  - the accountant handoff read takes no `limit`;
   - file a tax return with `POST /v1/books/{bookId}/tax-returns/{id}:file`.
 
 ## Hard Accounting Rules
