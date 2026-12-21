@@ -160,6 +160,15 @@ so one flat rate is only a rough planning figure.
 State minimum, franchise or gross-receipts taxes do not depend on net income
 and are not in the estimate. Ask for the rate the person's tax preparer uses.
 
+Collections and bill payments: record a customer's check or ACH payment as a
+`receipt` with `applications` naming the invoices it pays (read
+`workspaces/receive-payment` first) and the check number or ACH trace in
+`reference`; pay bills the same way with `workspaces/pay-bills` and a
+`payment`, the check number in `reference` and each bill's own invoice number
+in `vendor_invoice_number`. Paying a credit card (Amex, Visa and the like) is a
+`transfer` from the checking account to the card account, never a vendor
+payment to the card issuer.
+
 ## Chart-Of-Accounts Rules
 
 - record the true company or book country as the United States

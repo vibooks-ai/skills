@@ -151,6 +151,16 @@ is taxed in the owner's personal return at graduated rates, so one flat rate
 is only a rough planning figure. Ask for the rate the person's accountant
 uses; never pick a provincial rate for them.
 
+Collections and bill payments: record a customer's cheque, EFT or Interac
+e-Transfer as a `receipt` with `applications` naming the invoices it pays
+(read `workspaces/receive-payment` first) and the cheque number, EFT trace or
+Interac reference in `reference`; pay bills the same way with
+`workspaces/pay-bills` and a `payment`, each bill's own invoice number in
+`vendor_invoice_number`. Open amounts include GST/HST (and QST or PST); apply
+them as they stand, never net of tax. Paying a credit card is a `transfer`
+from the chequing account to the card account, never a vendor payment to the
+card issuer.
+
 ## Canadian Payroll And Vacation-Pay Bookkeeping
 
 Native Payroll requires the exact Canadian native module, an unused purchased

@@ -307,9 +307,41 @@ Choose the first-class sale before preparing lines:
   remain open
 - use a `sales-receipt` for a sale paid immediately; do not create an invoice
   and an immediate receipt merely to imitate a cash sale
-- when cash arrives after an invoice, create a `receipt` and use
-  `receipt:apply`; applying the receipt settles AR and does not recognize the
-  sale a second time
+- when cash arrives after invoices, read `workspaces/receive-payment` for the
+  customer (with `payment_date` and `amount`), decide which invoices the money
+  pays from the remittance or the person, and create the `receipt` with
+  `applications` in one request. Do not create an unapplied receipt and apply
+  it later unless you do not know yet what it pays (then `receipt:apply` it
+  when you do). `suggested_applications` fills the oldest due first; use it
+  only when the evidence or the person confirms it. Applying settles AR and
+  does not recognize the sale a second time. The same holds for bills:
+  `workspaces/pay-bills` for the vendor, then a `payment` with `applications`
+- the workspaces list every open invoice (bill) issued on or before the
+  payment date; later ones are only counted (`later_documents`). An
+  opening-balance entry with an amount left to collect is listed in
+  `opening_balances` and never suggested: to collect it, send that item as
+  `{opening_balance_entry_id, amount}`
+- put the check, ACH, wire, EFT or Interac number in the receipt's or
+  payment's `reference`, and the number printed on the vendor's invoice in the
+  bill's `vendor_invoice_number` (`bill_number` stays system-generated and is
+  refused when sent). On `DUPLICATE_VENDOR_INVOICE_NUMBER`, stop and ask: it
+  usually means the bill is already recorded; send
+  `allow_duplicate_vendor_invoice_number: true` only after the person confirms
+  it is a different bill. To correct only the number later, use
+  `:set-reference` on the bill, receipt or payment (allowed in a closed period:
+  nothing posts)
+- from a bank or card statement line, use `bank-lines/{lineId}:create-receipt`
+  (`:create-payment`) with `applications` and `reference`; the created receipt
+  (payment) is applied at once and the line is matched to it. Do not follow
+  these actions with `:apply` for the same items
+- for who owes what, read `reports/ar-aging-by-customer` (and
+  `reports/ap-aging-by-vendor`) as of a date: one row per party with its ages
+  and open documents, totals tied to the control account; `ar-ap-aging` gives
+  the side totals
+- to pay a credit-card balance, create a `transfer` from the bank account to
+  the card account. Never record a card payment as a vendor `payment` (it
+  creates a vendor advance); if one was, cancel that payment and record the
+  transfer
 - a receipt (payment) that settles invoices (bills) when it is recorded names
   them in `applications` on create (`[{invoice_id|bill_id, amount}]`); it is
   applied at once. To collect an opening balance, name the opening-balance
@@ -433,9 +465,12 @@ For every invoice proposal, review at least:
 - intended company, book, and customer
 - credit-sale status rather than immediate payment
 - `issue_date`, `posting_date` when different, required explicit ISO
-  `due_date`, currency, and exchange rate when required. Payment terms may
-  explain or support the proposed due date, but they are not a substitute API
-  field; show the derivation and stop when the actual date is unresolved
+  `due_date`, currency, and exchange rate when required. `due_date` may be
+  omitted only when the customer's (a bill's vendor's) `payment_terms` give a
+  number of days (Net 30, 2/10 Net 30, Due on receipt): the Core then sets it
+  to the issue date plus those days. Other terms (End of month) are refused
+  with `VALIDATION_FAILED` on `due_date`; show the derivation and send the
+  date, and stop when the actual date is unresolved
 - each line's Item decision, description, quantity, unit price or amount,
   sales account or supported default, statutory tax code, tax-rounding
   evidence, and dimensions
@@ -788,7 +823,9 @@ Use:
 - `sales-receipt` for customer sales paid immediately
 - `customer-refund` for customer returns, cash refunds, and customer-balance
   refunds
-- `receipt` then `receipt:apply` for customer cash collection
+- `receipt` with `applications` (from `workspaces/receive-payment`) for
+  customer cash collection; `payment` with `applications` (from
+  `workspaces/pay-bills`) for paying bills
 - `bill` for vendor purchases on credit
 - `vendor-credit` for supplier credits, rebates kept on account, overbilled
   purchase corrections, and mixed bill-plus-over-credit situations that should
@@ -2360,8 +2397,9 @@ activity or a later run covers it.
   receiving bank/card account or another real refund destination such as vendor
   advances, and credits expense, inventory/asset, tax, or a vendor-balance
   account
-- credit-card payment: debit the specific card liability; credit the paying
-  bank account
+- credit-card payment: a `transfer` from the paying bank account to the card
+  account; it debits the specific card liability and credits the bank. Never a
+  vendor `payment` to the card issuer
 - payroll run: use the payroll workflow so wages, employee withholdings,
   employer tax, payroll liabilities, and cash settlement stay grouped as one
   payroll posting
