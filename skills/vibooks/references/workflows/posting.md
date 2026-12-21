@@ -32,6 +32,12 @@
   intended, the operation does not support it: tell the person instead of
   guessing. `not_supported` means the field was removed; the message names what
   to use.
+- A write to a path that is no operation, usually an action suffix that is
+  missing or misspelt (`entries/{id}` or `entries/{id}:pots` instead of
+  `entries/{id}:post`), is refused with `VALIDATION_FAILED` and
+  `details[0].code` `UNKNOWN_OPERATION`; nothing was done. Check the suffix
+  against `/v1/openapi`, or send `OPTIONS` to the path. An action colon sent
+  percent-encoded (`%3Apost`) is the same operation as `:post`.
 - Fields you read from a record (`id`, totals, `status`) are not part of a
   write: drop them. Send read-only fields (`tax_detail`, `tax_treatment`) only
   unchanged. `READ_ONLY_FIELD` means you changed a value Vibooks calculates; the
