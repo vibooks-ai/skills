@@ -339,7 +339,13 @@ combined return between agencies. Anything dated before the cut-over that is
 posted later shows in the tax summary's `combined_refiling` and in the task
 item `combined_refiling_needed`: reverse the latest combined return and file
 it again, and tell the person it is not on any agency return, so they report
-it to the state themselves. If a state's period started before the cut-over,
+it to the state themselves. Combined returns are filed again oldest first:
+follow the task's `review.next_step` and open `review.next_return_id`. While a
+reversed combined return is listed with `blocked_by_return_id`, a later
+combined return still stands; reverse that one first (re-filing is refused
+with `TAX_POSTING_OUT_OF_ORDER` until then). Each item lists its own tax
+lines, no line is in two items, and the items add up to `net_amount`, so tell
+the person each item once. If a state's period started before the cut-over,
 the first agency return covers only the days from the cut-over
 (`coverage_start`); the person adds the earlier days from the combined
 returns.
