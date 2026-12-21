@@ -319,6 +319,11 @@ Revenue in Washington):
   has an agency (`TAX_AGENCY_ASSIGNMENT_INCOMPLETE`, task
   `tax_agency_setup`, item `assignment_incomplete`)
 
+Tell the person before creating the first agency: a book with tax agencies
+cannot go back to Vibooks 1.6.8. Its backups are bundle version 8, which 1.6.8
+refuses (`BUNDLE_NEWER_THAN_APP`); keep a backup made before the first agency
+if they may need to.
+
 To move to agencies in a book that filed combined returns:
 
 - file the last combined return in this version, through a date where the
