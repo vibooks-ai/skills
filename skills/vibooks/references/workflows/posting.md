@@ -58,6 +58,10 @@
   - an attachment's `size`, if sent, is the file's size in bytes, or leave it
     out;
   - search (`/api/search`) needs `q`;
+  - an employer payroll identity is always Canadian and active: leave out
+    `country` and `status`;
+  - an FX remeasurement takes `as_of`, `rates` and `rate_source` only (its
+    journal's source reference is set for you);
   - file a tax return with `POST /v1/books/{bookId}/tax-returns/{id}:file`.
 
 ## Hard Accounting Rules
