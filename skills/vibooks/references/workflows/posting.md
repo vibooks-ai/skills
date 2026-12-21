@@ -349,9 +349,12 @@ Choose the first-class sale before preparing lines:
 - the workspaces list every open invoice (bill) on the account
   (`ar_account_id` / `ap_account_id`, by default the party's or the book's)
   issued on or before the payment date; later ones are only counted
-  (`later_documents`). A document on another control account is paid by a
-  receipt (payment) on that account: on `AR_ACCOUNT_MISMATCH` or
-  `AP_ACCOUNT_MISMATCH`, send the `ar_account_id` (`ap_account_id`) the
+  (`later_documents`). The party's open documents on other control accounts
+  are reported per account and currency in `other_accounts`: never tell the
+  person nothing is open while it lists any. Such a document is paid by a
+  receipt (payment) on its own account: read the workspace again with that
+  `ar_account_id` (`ap_account_id`) and send it on the create. On
+  `AR_ACCOUNT_MISMATCH` or `AP_ACCOUNT_MISMATCH`, send the account the
   refusal names. An
   opening-balance entry with an amount left to collect is listed in
   `opening_balances` and never suggested: to collect it, send that item as
