@@ -2144,7 +2144,13 @@ Subledger integrity rules:
   to post an untaxed line for an item that has one (an exempt sale, a
   supplier who charged no tax), send `"tax_code_id": null` (or `""`). In a
   book whose `tax_mode` is `none` no item default applies, and a line that
-  names a code is refused with `TAX_MODE_DISABLED`
+  names a code is refused with `TAX_MODE_DISABLED`. Since App 1.6.9 `null`
+  means no tax and leaving the field out means the item's default; recurring
+  invoice and bill templates saved before 1.6.9 (and in books imported from
+  bundles an older app wrote) had their explicit `null` lines turned into
+  "field left out" on the upgrade, so they keep charging the item's default.
+  To make such a template line untaxed now, PATCH the template with
+  `"tax_code_id": null` on that line
 - when purchase-side tax is only partly claimable, keep the statutory
   `tax_code_id` on the purchase line and set `tax_claimable_ratio` between `0`
   and `1`; Vibooks will keep the non-claimable portion inside the business
