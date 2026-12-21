@@ -352,6 +352,11 @@ for a shared account (`TAX_CODE_AGENCY_ACCOUNT_SHARED`), replace the code by
 rules with separate accounts. If a return is refused because a document's tax
 part can't be determined (`TAX_AGENCY_PART_UNDETERMINED`, naming the
 document), correct that document; never move the amount by a journal guess.
+While an agency's return is refused that way, its row in the tax summary's
+`by_agency` has `part_undetermined: true` and no unfiled amount, and
+`totals.part_undetermined` is true with the agency in
+`totals.undetermined_agency_ids`: `totals.unfiled_tax_owing_total` then leaves
+that agency out, so never report it as the whole amount owing.
 
 ## Accountant Handoff Package
 
