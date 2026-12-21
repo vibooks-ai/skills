@@ -44,6 +44,21 @@
   Ask the person to confirm the intended rate, then supersede the code with the
   corrected fraction (`POST /v1/books/{bookId}/tax-codes/{taxCodeId}:supersede`);
   existing documents, filings and amount-based credit notes keep working.
+- Every list takes `limit` and `cursor`; with either, the answer carries `page`:
+  follow `page.next_cursor` until `page.has_more` is false. Reports take only
+  their own parameters: the trial balance takes `as_of`, the payroll ledger and
+  liability summary take `date_from` and `date_to`.
+- What to send instead of a refused field:
+  - a credit note (`:credit-note`) always takes its invoice's currency: leave
+    `currency` out and, for a foreign-currency invoice, send `exchange_rate`
+    only;
+  - `:replace-tax-code` is routine and takes no `approval_id`;
+  - change the tax mode with a new policy version (`effective_from`), not with
+    `tax_mode` on `PATCH policies:effective`;
+  - an attachment's `size`, if sent, is the file's size in bytes, or leave it
+    out;
+  - search (`/api/search`) needs `q`;
+  - file a tax return with `POST /v1/books/{bookId}/tax-returns/{id}:file`.
 
 ## Hard Accounting Rules
 
