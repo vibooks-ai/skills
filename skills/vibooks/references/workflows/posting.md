@@ -1139,14 +1139,14 @@ Subledger integrity rules:
 - if a document or settlement uses a non-default control account, pass the
   explicit `ar_account_id` or `ap_account_id` at creation time and keep later
   apply, credit-note, and correction workflows on that same control account
-- `ap_account_id` and a vendor's `default_ap_account_id` must name a payables
-  account (`control_account_kind` `payables`, or report category
-  `accounts_payable`); `ar_account_id` and `default_ar_account_id` a
-  receivables account. Customer deposits, supplier advances, another control
-  role or a plain liability or asset is refused with
-  `CONTROL_ACCOUNT_ROLE_MISMATCH` naming the field. A document, receipt or
-  payment already recorded on such an account keeps it: replacing it, or
-  applying a receipt or payment to it on that same account, is still accepted
+- `ap_account_id` and a vendor's `default_ap_account_id` never name an account
+  of another control role, nor `ar_account_id` and `default_ar_account_id`:
+  customer deposits, supplier advances or the other side's control account is
+  refused with `CONTROL_ACCOUNT_ROLE_MISMATCH` naming the field. Use the
+  payables (receivables) account, or a custom payable of no control role such
+  as `Reimbursement Payable`. A document, receipt or payment already recorded
+  on such an account keeps it: replacing it, or applying a receipt or payment
+  to it on that same account, is still accepted
 - if a posted supplier credit needs structural or tax correction, use the
   first-class `vendor-credit` workflow: `:unapply` it first when any bill
   allocations exist, then `:replace` the vendor credit itself; do not reverse
@@ -2209,10 +2209,8 @@ Reimbursement and vendor-advance rule:
 
 - for employee reimbursements, owner-paid expenses, or other AP items that
   should settle through a dedicated payable such as `Reimbursement Payable`,
-  create that account as a payables account (`control_account_kind`
-  `payables` or report category `accounts_payable`), create the bill and
-  payment with the same `ap_account_id`, then use `payment:apply` on that same
-  payables control account
+  create the bill and payment with the same `ap_account_id`, then use
+  `payment:apply` on that same payables control account
 - when a bill was funded personally by an owner, shareholder, or other non-bank
   source, set `payment.funding_account` to the real balance-sheet funding
   account such as `Cash from owner` or `Shareholder Loan`
