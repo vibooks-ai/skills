@@ -434,7 +434,8 @@ the response and pass them on.
 `GET /v1/books/{book_id}/reports/1099-nec?payment_year=2026`. Per contractor:
 `box_1a`, `box_4`, `excluded` by reason, `not_yet_classified` and `status`:
 
-- `must_file`: at or above the threshold (or tax was withheld)
+- `must_file`: at or above the threshold; or tax was withheld (`box_4` above
+  zero), whatever the amount and also when the contractor is otherwise exempt
 - `needs_review`: could reach it once `not_yet_classified` is decided
 - `below_threshold`, `exempt_corporation`, `exempt_payee_code`,
   `nothing_reportable`: no Form 1099-NEC from these figures
