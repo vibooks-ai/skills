@@ -301,6 +301,9 @@ Rules:
   separate account roles
 - do not invent state or local sales-tax setup without the actual nexus,
   registration, and filing context
+- from App 1.6.9 Vibooks adds the state and local parts of one tax code and
+  rounds the sum once: never type a tax amount to fix a cent unless the paper
+  document shows another tax
 
 If the business has marketplace facilitator, exemption certificate, resale,
 manufacturer exemption, or multi-state nexus complexity, stop and ask before
