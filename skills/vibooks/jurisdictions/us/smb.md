@@ -530,14 +530,24 @@ them; if the response warns `us_1099_treatment_dropped`, set the named line
 again.
 
 **Two records of one contractor:** merge them
-(`POST .../vendors/{vendor_id}:merge`); facts only one has are kept.
-`VENDOR_MERGE_1099_CONFLICT` names the facts that differ: ask the person which
-is right, record it on both, then merge.
+(`POST .../vendors/{vendor_id}:merge`); facts only one has are kept when both
+have the same 1099 name.
+
+- `VENDOR_MERGE_1099_CONFLICT` names the facts that differ: ask the person which
+  is right, record it on both, then merge
+- the answer has `warnings`: tell the person which 1099 name was kept and every
+  field in `differences`, and ask which name is on the Form W-9. If it is the
+  other one, record all its facts, not only the name
+- `VENDOR_MERGE_TIN_CONFLICT`: never ask for the number; ask which name is right
+- `DUPLICATE_VENDOR_INVOICE_NUMBER` (any country): show the person each pair. If
+  it is one invoice, void the copy, then merge. Only when they are two invoices,
+  send `allow_duplicate_vendor_invoice_number: true`
 
 **Tax withheld from a contractor (backup withholding).** When a contractor
 gives no TIN or the IRS sends a notice, backup withholding may apply. The
-warning `backup_withholding_expected` gives `suggested_amount`; ask the person
-whether the tax was really withheld, and never record it because of the warning. Then:
+warning `backup_withholding_expected` gives `suggested_amount`; do not work out
+the start yourself. Ask the person whether the tax was really withheld, and never
+record it because of the warning. Then:
 
 - on `POST .../payments` send `amount_total` (the cash paid),
   `backup_withholding_amount` and `applications` that add up to both: a bill

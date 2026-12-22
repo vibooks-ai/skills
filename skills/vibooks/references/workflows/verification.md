@@ -536,7 +536,8 @@ yourself, then send its lines in one request.
    line. Remove the line if it is the same transaction. If it is another one,
    for example two equal purchases on one day, list every match in
    `not_duplicate_of`. Ask the user when you cannot tell. Never name matches
-   only to get past the refusal.
+   only to get past the refusal. `matches` holds at most five lines: when
+   `match_count` is larger, list the account's lines of that day first.
    - If the stored lines are the ones in the wrong currency, delete those and
      keep the new ones.
    - **Look at every entry of `similar_lines` too.** It is a stored line with
