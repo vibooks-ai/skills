@@ -392,17 +392,27 @@ shows one. Never ask for, repeat or accept a full TIN in chat; the type (SSN,
 EIN, ITIN, ATIN) and the last four digits are fine. The person enters the full
 number in Vibooks (`Reports` > `1099-NEC Summary` > `Enter TIN`). Never
 prepare, write, open, read, upload or quote a TIN import file or a full-TIN
-export file: give the person its path. Never put a TIN in a vendor's `tax_id`,
-name or address: a contractor's is refused (`VENDOR_TAX_ID_IS_TIN`, or
-`full_tin_not_accepted`), and an SSN spelling is refused as any vendor's
-`tax_id`.
+export file: give the person its path. Never put a TIN in any field of a
+vendor: a contractor's is refused (`VENDOR_TAX_ID_IS_TIN` on `tax_id`,
+`full_tin_not_accepted` elsewhere), and an SSN spelling is refused as any
+vendor's `tax_id`.
 
 **Set up once:**
 
-On a book that has not been set up, begin with the summary (below):
-`undecided_vendors` names the vendors without a decision whose payments, once
-someone says what they were for, may reach the threshold. Settle those first,
-with steps 1 and 2, until the list is empty.
+On a book that has not been set up, begin with the summary (below). It names
+who and what nobody has decided about; settle these first, until both lists
+are empty:
+
+- `undecided_vendors`: vendors without a decision whose payments, once someone
+  says what they were for, may reach the threshold. Use steps 1 and 2.
+- `unclassified_entries`: journal entries that paid from a bank account and
+  name nobody, one row per account that is not yet classified, with
+  `entry_ids`. Classify the account (step 2) when everything on it has one
+  purpose. On a mixed account leave the account as it is, read each entry
+  (`GET /v1/books/{book_id}/entries/{entry_id}`), ask the person who was paid,
+  and decide the entry with `:set-1099-facts`: `payee_vendor_id`, or
+  `not_contractor_payment: true` (payroll, loans, taxes, transfers). An
+  account you classify as `nec` moves its entries to `entries_without_payee`.
 
 1. Ask which vendors are contractors, and record each one:
    `PUT /v1/books/{book_id}/vendors/{vendor_id}/1099-profile` with
@@ -424,7 +434,10 @@ with steps 1 and 2, until the list is empty.
    you exclude a cost-of-goods, materials or supplies account. The others are
    `excluded_rent`, `excluded_reimbursement` (expenses repaid against
    receipts) and `excluded_other`. When one bill or expense line differs from
-   its account, send `us_1099_treatment` on that line.
+   its account, send `us_1099_treatment` on that line. Leave Accounts Payable
+   and Vendor Advances unclassified, although the list names them: excluding
+   them would hide contractor payments. Decide the entry (its payee) or the
+   payment (`us_1099_unapplied_treatment`) instead.
 3. On a bank account that pays through a Form 1099-K network (a PayPal
    business balance), `PATCH` the account with
    `default_payment_channel: third_party_network`.
@@ -460,14 +473,19 @@ contractor (`tax_withheld`, a state's withholding) is in it.
 Before you give the answer, go through what nobody has decided:
 `undecided_vendors` (their open amounts may reach the threshold),
 `possible_payees` (vendors paid for services without a 1099 decision),
-`entries_without_payee`, and `needs_review`. They are in no total. While
-`undecided_vendors` lists anyone, never call the answer finished or say that
-nobody else needs a form: name the vendors and the amounts still open. Then
+`unclassified_entries` and `entries_without_payee` (journal entries that name
+nobody), and `needs_review`. They are in no total. The summary is finished only
+when `undecided_vendors`, `unclassified_entries` and `entries_without_payee`
+are all empty. Until then never call it finished or say that nobody else needs
+a form: name the vendors, accounts and amounts still open. Then
 `GET .../reports/1099-nec/vendors/{vendor_id}?payment_year=` shows every
 payment behind a figure, with its method, parts and bills;
 `payment_channel_source: unrecorded` means nobody said how it was paid. The
 warning `rent_may_need_1099_misc` is about another form that Vibooks does not
-total. Tell the person the due date and that the preparer or a filing service
+total, and only a vendor recorded as a contractor gets it: look at the rent
+accounts yourself and name every other landlord paid 600.00 or more in 2025, or
+2,000.00 or more in 2026 (not a property manager or real-estate agent). Tell
+the person the due date and that the preparer or a filing service
 files the forms. `format=csv` and `format=xlsx` give the table with masked
 numbers.
 
