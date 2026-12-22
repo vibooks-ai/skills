@@ -90,6 +90,9 @@
   corrected amount. With `limit: book` the book's posting scale is the limit,
   as for USD cents in a whole-yen book: record whole units or use a book whose
   posting scale allows cents
+- send a list as an array and a flag as `true` or `false`, never as text. App
+  1.6.9 refuses another type with `VALIDATION_FAILED` and the field's path;
+  earlier versions could ignore the field and post something else
 - a line that sends `amount_total` with `quantity` and `unit_price` must have
   the total equal quantity × unit price rounded to the currency (net of tax in
   tax-exclusive books, gross in tax-inclusive books; `VALIDATION_FAILED`

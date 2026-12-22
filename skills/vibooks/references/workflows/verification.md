@@ -222,7 +222,10 @@ person which level the original used. Bundles are not signed, so the recorded
 level is only what the export wrote. A bundle from a newer Vibooks is refused
 with `409 BUNDLE_NEWER_THAN_APP` before anything is written: update Vibooks,
 then import again. Vibooks 1.5.0 and earlier cannot import a 1.5.1 export
-(`INVALID_BUNDLE`).
+(`INVALID_BUNDLE`). From App 1.6.9, `INVALID_BUNDLE` also means a damaged or
+incomplete file: export the book or copy the file again. On `409
+LOCAL_DISK_NOT_WRITABLE` the file is fine: ask the person to free space or
+allow writing, then try again. A failed import leaves nothing behind.
 
 ## Tax Returns
 
