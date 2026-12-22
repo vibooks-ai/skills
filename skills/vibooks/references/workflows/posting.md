@@ -1643,7 +1643,13 @@ Subledger integrity rules:
   would retag a correct posted line); null fix codes mean void the document
   and enter a corrected one (unapply its applications first; if its period
   is closed or its tax return filed, issue a credit note or vendor credit and
-  a corrected document in an open period instead). Explain each finding and
+  a corrected document in an open period instead). From App 1.6.9 also
+  `DOCUMENT_TAX_NOT_IN_ITS_CURRENCY`: reverse the document's credit notes, send
+  it again with `:replace` and the right tax code, then enter the credit notes
+  again; and `CREDIT_NOTES_TOOK_OTHER_TAX`: reverse the credit note in
+  `credit_note_entry_id` and enter it again. If the next tax return shows a
+  correction for a period filed by an earlier version, tell the person to
+  correct that filed return with the tax authority. Explain each finding and
   correct it only with the user's approval; the task disappears when nothing
   is left
 - never post a manual journal to fix these findings; the tasks state the
