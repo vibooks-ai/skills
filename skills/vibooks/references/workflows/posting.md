@@ -179,11 +179,15 @@
   `entries/{entry_id}:reverse`, set `reversal_date` instead; if the
   workflow-specific date is optional and omitted, Vibooks defaults it to
   today
-- a closed period locks every date before it, even a period that still shows
-  open; a posting dated before it is refused with `PERIOD_CLOSED` naming the
-  closed period. Reopen periods from the latest back
-  (`PERIOD_REOPEN_OUT_OF_ORDER` otherwise) before posting a back-dated
-  correction
+- to choose a posting date, read `GET /v1/books/{book_id}/periods` and choose a
+  date in a period whose `posting_status` is `open`, not one whose `status` is
+  `open`: `status` is the period's own close, and a closed period also locks
+  every date before it (`PERIOD_CLOSED`, naming the closed period).
+  `locked_by_period_id` names the later period that locks this one. Reopen
+  periods from the latest back (`PERIOD_REOPEN_OUT_OF_ORDER` otherwise) before
+  posting a back-dated correction. A Core before App 1.6.9 answers no
+  `posting_status`; there, take a date after the latest closed or soft-closed
+  period
 - `assignment_date` must be on or after the receipt or payment date and every
   invoice, bill or opening balance it settles; a replacement invoice or bill's
   `issue_date` may not be later than the earliest receipt, payment or
