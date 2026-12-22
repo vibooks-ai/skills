@@ -219,6 +219,11 @@ Bootstrap defaults:
 - `post-v1-books` stores jurisdiction metadata but does not itself apply the
   country profile; use `post-v1-books-book-id-jurisdiction-profile-apply`
   when the user explicitly wants the defaults created or refreshed
+- when a company's country review says `operator_repairable`, no record names a
+  country. Ask the person for the legal country, never guess it, and send it with
+  their reason to `country-alignment:repair`. If it was wrong, send the right one
+  the same way; the latest counts. After `COUNTRY_ALIGNMENT_REPAIR_REQUIRED`, use
+  `:repair`; do not create another company
 - when the country, province or state, or registration posture must be
   confirmed or changed after book creation, use
   `post-v1-books-book-id-jurisdiction-profile-apply` before applying an

@@ -51,7 +51,9 @@
   corrected fraction (`POST /v1/books/{bookId}/tax-codes/{taxCodeId}:supersede`);
   existing documents, filings and amount-based credit notes keep working.
 - Every list takes `limit` and `cursor`; with either, the answer carries `page`:
-  follow `page.next_cursor` until `page.has_more` is false. Reports take only
+  follow `page.next_cursor` until `page.has_more` is false, with the same filters
+  and sort as the first page; only `limit` may change. If a cursor is refused (it
+  is after an upgrade), start again without it. Reports take only
   their own parameters: the trial balance takes `as_of`, the payroll ledger and
   liability summary take `date_from` and `date_to`.
 - What to send instead of a refused field:
@@ -602,6 +604,8 @@ correction.
 - on a Strict book, a recurring journal template set to post creates a draft
   marked `approval_required`; request an `entry.post` approval for that draft
   from another person, then post it with `entries/{id}:post` and `approval_id`
+- post the purchase before you record the fixed asset it buys. If several entries
+  make up the cost, leave out `acquisition_entry_id`
 - before disposing of a fixed asset (`fixed-assets/{asset_id}:dispose`),
   depreciate it with `:depreciate` through the month before the disposal date;
   depreciating the disposal's own month is optional. A disposal is refused
