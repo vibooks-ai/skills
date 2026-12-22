@@ -392,8 +392,10 @@ shows one. Never ask for, repeat or accept a full TIN in chat; the type (SSN,
 EIN, ITIN, ATIN) and the last four digits are fine. The person enters the full
 number in Vibooks (`Reports` > `1099-NEC Summary` > `Enter TIN`). Never
 prepare, write, open, read, upload or quote a TIN import file or a full-TIN
-export file: give the person its path. Never put a TIN in a vendor's `tax_id`
-(refused with `VENDOR_TAX_ID_IS_TIN` on a contractor).
+export file: give the person its path. Never put a TIN in a vendor's `tax_id`,
+name or address: a contractor's is refused (`VENDOR_TAX_ID_IS_TIN`, or
+`full_tin_not_accepted`), and an SSN spelling is refused as any vendor's
+`tax_id`.
 
 **Set up once:**
 
@@ -487,10 +489,14 @@ import), with these differences:
 - the import file the person prepares has rows
   `us_payee_tin:{vendor code}`; or the person uses `Enter TIN` in the app
 - export with the host request `statutory.us_1099_nec_export` `{book_id,
-  payment_year, folder, formats}` to the folder the person names. Relay
+  payment_year, summary_digest, folder, formats}` to the folder the person
+  names. `summary_digest` is the one of the summary you showed. Relay
   `missing_tin` (left empty in the file) and give the path; never open the
-  file. If a figure changed after the summary was shown, ask again with the
-  new phrase
+  file. On `INFORMATION_RETURN_SUMMARY_CHANGED` nothing was written: read the
+  summary again, show it, and ask again with its digest. If a failure lists
+  `files_left`, tell the person to delete those files; they hold full TINs
+- a vendor whose TIN is stored cannot be deleted; the person first removes the
+  TIN (`statutory-identifiers/subjects/us_payee_tin/{vendor_id}:remove`)
 
 **January reminder.** The task family `us_1099_nec` (`filing_due`) comes up
 from January 1 to the due date while a form is due. When the person says the
