@@ -19,6 +19,7 @@ This profile is not a full 50-state filing handbook.
 - Tax classification, US chart template and tax return lines
 - Tax control accounts and tax codes
 - Sales tax agencies, returns and payments
+- Writing off a bad debt
 - Accountant handoff package
 - Account numbering guidance
 - Units of measure
@@ -372,6 +373,34 @@ While an agency's return is refused that way, its row in the tax summary's
 `totals.part_undetermined` is true with the agency in
 `totals.undetermined_agency_ids`: `totals.unfiled_tax_owing_total` then leaves
 that agency out, so never report it as the whole amount owing.
+
+## Writing Off A Bad Debt
+
+Vibooks has no write-off on the invoice itself yet. Ask the person before you
+write one off: that the customer will not pay, the date, and whether the books
+are kept on the accrual or the cash basis. Then, on the write-off date:
+
+1. Both bases: `POST /v1/books/{book_id}/invoices/{invoice_id}:credit-note`
+   with `credit_amount` = the open amount and the reason. It closes the
+   invoice, takes the unpaid sale out of sales and its sales tax out of the
+   tax payable, and returns no goods to stock.
+2. Accrual only: a journal entry, debit `Bad Debts` (template key
+   `bad_debts`), credit the sales accounts the credit note's entry debited,
+   for the same amounts, without the tax. The sale stays in income and the
+   loss is an expense.
+
+On the cash basis stop after step 1: the sale was never income, so there is no
+bad-debt expense, and the journal would overstate both sales and expenses.
+
+- Sales tax: the return of the write-off date shows lower taxable sales, not a
+  bad-debt deduction. States set their own conditions, and some returns ask
+  for the deduction on its own line: tell the person to check with their tax
+  preparer before filing.
+- Do not send the credit note to the customer: the debt is still owed.
+- Do not write off with a journal against accounts receivable: it posts, but
+  the invoice stays open and the tax summary does not change. A
+  receipt into `Bad Debts` (`BANK_ACCOUNT_REQUIRED`) and a credit note line on
+  it (`ACCOUNT_TYPE_MISMATCH`) are refused.
 
 ## Accountant Handoff Package
 
