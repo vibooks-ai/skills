@@ -653,11 +653,14 @@ Rules:
    entries when the net movement ties, create a fully supported missing posted
    transaction, or—with explicit approval—record a genuine but unclassified
    movement against suspense without a tax claim; then auto-match it
-4. ignore unmatched lines only with a reason
+4. ignore unmatched lines only with a reason; to match an ignored line,
+   `:unignore` it first; send `note` on a line action only to change it
 5. create a reconciliation with `post-v1-books-book-id-reconciliations`,
    sending the `statement_ending_balance` printed on the statement for
    `statement_date`; the field is required and must come from the statement,
-   never from the ledger or an earlier read of `ledger_balance`
+   never from the ledger or an earlier read of `ledger_balance`; use the
+   closing date printed on the statement (App 1.6.9 refuses a future date);
+   from App 1.6.9 the `post` scope is enough, earlier versions need `admin`
 6. read the result from the `current_*` figures: `statement_ending_balance`,
    less `current_unmatched_amount`, plus `outstanding_increase_total`
    (deposits in transit), less `outstanding_decrease_total` (outstanding
@@ -717,6 +720,14 @@ Statement-account review rule:
   together with posted account activity, transfer journals, imported statement
   lines, and reconciliation snapshots
 - do not treat a statement account as a balance-only summary
+- from App 1.6.9 account activity lists a reversed entry together with its
+  reversal; to total it, add up `movement_functional` (the book's currency),
+  never `movement`, which is in the entry's own currency
+- after correcting, cancelling or reversing a document, read `warnings` (App
+  1.6.9): for `BANK_LINES_REOPENED` match each named line to the entry that
+  records it now, or review it again; for `RECONCILIATION_NEEDS_REVIEW` tell
+  the person which reconciliations no longer agree and create new ones from
+  the statements
 
 ### Credit Cards
 
@@ -1198,6 +1209,11 @@ that has no statements, such as petty cash, create a new account with
 entry; the kind of an account that has entries cannot be changed. `/transfers`
 does not take such an account: record cash drawn from the bank with
 `:create-entry` on the bank line or a journal entry.
+
+Post, delete or redate every draft dated on or before the period's end first,
+in earlier open months too: closing a month also locks the months before it. App
+1.6.9 refuses the close and names the number and earliest date; earlier versions
+lock older drafts without a word.
 
 Before closing a period, also complete the source review, statement
 reconciliations, and report checks, then read the current period and live close
