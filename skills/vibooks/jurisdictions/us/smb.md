@@ -20,6 +20,7 @@ This profile is not a full 50-state filing handbook.
 - Tax control accounts and tax codes
 - Sales tax agencies, returns and payments
 - Writing off a bad debt
+- 1099-NEC contractor totals
 - Accountant handoff package
 - Account numbering guidance
 - Units of measure
@@ -137,7 +138,9 @@ official jurisdiction preset. Use this routing:
    a single-member LLC is `sole_proprietorship` unless it elected corporate
    treatment, a multi-member LLC is `partnership` unless it elected corporate
    treatment)
-2. set the true operating currency, usually `USD`
+2. set the true operating currency, usually `USD`, in the accounting policy;
+   until that policy exists the book has no currency and the 1099-NEC reads
+   are refused (`INFORMATION_RETURN_CURRENCY_MISMATCH`)
 3. choose the nearest official Vibooks industry preset when one clearly fits
 4. preview and apply the US small-business chart template (see "Tax
    Classification, US Chart Template And Tax Return Lines" below), then add
@@ -181,7 +184,8 @@ payment to the card issuer.
   clearing balance, and tax-agency liability
 - keep payroll liabilities, sales-tax liabilities, and income-tax liabilities
   separate; do not net them together into one generic tax bucket
-- do not infer payroll, withholding, or 1099 handling from country alone
+- do not infer payroll or withholding from country alone; ask which vendors are
+  contractors for Form 1099-NEC
 - Vibooks calculates no US payroll: record the payroll provider's or
   accountant's results with `payroll-runs:recordExternal` (one run per
   employee from the provider's register, the book's own wage, employer-tax and
@@ -402,6 +406,174 @@ bad-debt expense, and the journal would overstate both sales and expenses.
   receipt into `Bad Debts` (`BANK_ACCOUNT_REQUIRED`) and a credit note line on
   it (`ACCOUNT_TYPE_MISMATCH`) are refused.
 
+## 1099-NEC Contractor Totals
+
+Vibooks answers "who gets a 1099 this year, and for how much?" for a US book
+kept in USD. It counts what was paid in the calendar year (the payment date,
+never the bill date), by contractor. It files nothing and sends no copies:
+say "the totals for Form 1099-NEC", never "filed", "issued" or "sent".
+`GET /v1/information-return-regimes/us_1099_nec` gives the threshold (600.00
+for payments of 2025, 2,000.00 for 2026), the due date and the backup
+withholding rate of each year.
+
+**Taxpayer numbers.** Never read a TIN from a Form W-9 or open a W-9 that
+shows one. Never ask for, repeat or accept a full TIN in chat; the type (SSN,
+EIN, ITIN, ATIN) and the last four digits are fine. The person enters the full
+number in Vibooks (`Reports` > `1099-NEC Summary` > `Enter TIN`). Never
+prepare, write, open, read, upload or quote a TIN import file or a full-TIN
+export file: give the person its path. Never put a TIN in any field of a
+vendor: a contractor's is refused (`VENDOR_TAX_ID_IS_TIN` on `tax_id`,
+`full_tin_not_accepted` elsewhere), and an SSN spelling is refused as any
+vendor's `tax_id`.
+
+**Set up once:**
+
+On a book that has not been set up, begin with the summary (below). It names
+who and what nobody has decided about; settle these first, until both lists
+are empty:
+
+- `undecided_vendors`: vendors without a decision whose payments, once someone
+  says what they were for, may reach the threshold. Use steps 1 and 2.
+- `unclassified_entries`: journal entries that paid from a bank account and
+  name nobody, one row per account that is not yet classified, with
+  `entry_ids`. Classify the account (step 2) when everything on it has one
+  purpose. On a mixed account leave the account as it is, read each entry
+  (`GET /v1/books/{book_id}/entries/{entry_id}`), ask the person who was paid,
+  and decide the entry with `:set-1099-facts`: `payee_vendor_id`, or
+  `not_contractor_payment: true` (payroll, loans, taxes, transfers). An
+  account you classify as `nec` moves its entries to `entries_without_payee`.
+
+1. Ask which vendors are contractors, and record each one:
+   `PUT /v1/books/{book_id}/vendors/{vendor_id}/1099-profile` with
+   `payee_status: payee`, `legal_name` and `tax_classification`
+   (`not_provided` without a Form W-9), and from what the person tells you:
+   `is_attorney`, `tin_type` with `tin_last_four`, `w9_received_on`, address.
+   Without a number, record what is known in `tin_status` (`requested`,
+   `refused`, ...). A field you leave out keeps its value; `null` clears it.
+   Say `not_payee` for a vendor the person rules out, so it is not asked again.
+   Corporations stay listed as exempt, except law firms (`is_attorney`).
+   When tax must be withheld from a contractor (no TIN given, or an IRS
+   notice), record `backup_withholding` (`required_missing_tin` or
+   `required_irs_notice`) with `backup_withholding_since`.
+2. Say what payments on each account are for:
+   `GET /v1/books/{book_id}/1099-treatments?filter=unclassified`, then
+   `POST /v1/books/{book_id}/1099-treatments:batchSet`. `nec` is services,
+   including the parts and materials a contractor supplies for the job; only
+   merchandise bought as such is `excluded_goods`. So ask the person before
+   you exclude a cost-of-goods, materials or supplies account. The others are
+   `excluded_rent`, `excluded_reimbursement` (expenses repaid against
+   receipts) and `excluded_other`. When one bill or expense line differs from
+   its account, send `us_1099_treatment` on that line. Leave Accounts Payable
+   and Vendor Advances unclassified, although the list names them: excluding
+   them would hide contractor payments. Decide the entry (its payee) or the
+   payment (`us_1099_unapplied_treatment`) instead.
+3. On a bank account that pays through a Form 1099-K network (a PayPal
+   business balance), `PATCH` the account with
+   `default_payment_channel: third_party_network`.
+
+**While recording payments:** record a contractor payment as a payment or an
+expense with the vendor, and send `payment_channel` from the bank statement:
+`check`, `ach`, `wire`, `cash`, `credit_card`, `debit_card`,
+`third_party_network` or `other`. Only card payments and Form 1099-K networks
+are left off; Zelle and bank transfers are `ach` and count. An expense funded
+by a credit-card account counts as a card payment by itself. A journal entry
+of your own (any `source_type`) or a bank line that pays a contractor names
+`payee_vendor_id`. `ENTRY_NOT_A_PAYMENT` means the entry credits no bank or
+card account, or a document posted it: record the fact on the document. An
+entry that pays cash wages from petty cash cannot name a payee; record an
+expense with the vendor instead. A deposit paid
+before the bill counts in the year it is paid, as services; if it is not (a
+refundable deposit), send `us_1099_unapplied_treatment`. Read `warnings` in
+the response and pass them on.
+
+**Answer the question:**
+`GET /v1/books/{book_id}/reports/1099-nec?payment_year=2026`. Per contractor:
+`box_1a`, `box_4`, `excluded` by reason, `not_yet_classified` and `status`:
+
+`box_1a` is the amount before deductions: tax a bill kept back from the
+contractor (`tax_withheld`, a state's withholding) is in it.
+
+- `must_file`: at or above the threshold; or tax was withheld (`box_4` above
+  zero), whatever the amount and also when the contractor is otherwise exempt
+- `needs_review`: could reach it once `not_yet_classified` is decided
+- `below_threshold`, `exempt_corporation`, `exempt_payee_code`,
+  `nothing_reportable`: no Form 1099-NEC from these figures
+
+Before you give the answer, go through what nobody has decided:
+`undecided_vendors` (their open amounts may reach the threshold),
+`possible_payees` (vendors paid for services without a 1099 decision),
+`unclassified_entries` and `entries_without_payee` (journal entries that name
+nobody), and `needs_review`. They are in no total. The summary is finished only
+when `undecided_vendors`, `unclassified_entries` and `entries_without_payee`
+are all empty. Until then never call it finished or say that nobody else needs
+a form: name the vendors, accounts and amounts still open. Then
+`GET .../reports/1099-nec/vendors/{vendor_id}?payment_year=` shows every
+payment behind a figure, with its method, parts and bills;
+`payment_channel_source: unrecorded` means nobody said how it was paid. The
+warning `rent_may_need_1099_misc` is about another form that Vibooks does not
+total, and only a vendor recorded as a contractor gets it: look at the rent
+accounts yourself and name every other landlord paid 600.00 or more in 2025, or
+2,000.00 or more in 2026 (not a property manager or real-estate agent). Tell
+the person the due date and that the preparer or a filing service
+files the forms. `format=csv` and `format=xlsx` give the table with masked
+numbers.
+
+**Correct a fact** with `:set-1099-facts` on the bill, expense, vendor credit,
+vendor refund, payment or journal entry: line treatments by `line_id`,
+`payment_channel`, `us_1099_unapplied_treatment` or `payee_vendor_id`. It
+posts nothing and works in a closed period with a `reason`; never reverse or
+reopen anything for it. A `:replace` that does not name these facts keeps
+them; if the response warns `us_1099_treatment_dropped`, set the named line
+again.
+
+**Two records of one contractor:** merge them
+(`POST .../vendors/{vendor_id}:merge`); facts only one has are kept.
+`VENDOR_MERGE_1099_CONFLICT` names the facts that differ: ask the person which
+is right, record it on both, then merge.
+
+**Tax withheld from a contractor (backup withholding).** When a contractor
+gives no TIN or the IRS sends a notice, backup withholding may apply. The
+warning `backup_withholding_expected` gives `suggested_amount`; ask the person
+whether the tax was really withheld, and never record it because of the warning. Then:
+
+- on `POST .../payments` send `amount_total` (the cash paid),
+  `backup_withholding_amount` and `applications` that add up to both: a bill
+  of 1,000.00 paid with 760.00 and 240.00 withheld is applied 1,000.00. On an
+  expense the lines keep the full cost
+- such a payment is applied and unapplied in full. On `:replace` always send
+  `backup_withholding_amount`, `0.00` when nothing was withheld
+- never on a card or Form 1099-K network payment
+- the withheld tax is owed on account 2360, Backup Withholding Payable. When
+  the person pays the IRS, record an expense whose line is that account
+
+**Full TINs and the export for the preparer.** Totals need no full TIN. When
+the person wants a file with full TINs, follow the SIN steps in
+`references/install-access.md` (recovery key, unlock,
+import), with these differences:
+
+- read `GET /v1/books/{book_id}/statutory-identifier-coverage` (no payroll
+  module needed); `us_payees` lists each contractor as `stored`, `missing` or
+  `last_four_changed`
+- record `tin_type` and `tin_last_four` in the 1099 profile first; a row
+  without them is refused with `tin_not_recorded`
+- the import file the person prepares has rows
+  `us_payee_tin:{vendor code}`; or the person uses `Enter TIN` in the app
+- export with the host request `statutory.us_1099_nec_export` `{book_id,
+  payment_year, summary_digest, folder, formats}` to the folder the person
+  names. `summary_digest` is the one of the summary you showed. Relay
+  `missing_tin` (left empty in the file) and give the path; never open the
+  file. On `INFORMATION_RETURN_SUMMARY_CHANGED` nothing was written: read the
+  summary again, show it, and ask again with its digest. If a failure lists
+  `files_left`, tell the person to delete those files; they hold full TINs
+- a vendor whose TIN is stored cannot be deleted; the person first removes the
+  TIN (`statutory-identifiers/subjects/us_payee_tin/{vendor_id}:remove`)
+
+**January reminder.** The task family `us_1099_nec` (`filing_due`) comes up
+from January 1 to the due date while a form is due. When the person says the
+forms are filed or someone else files them, set
+`us_1099_filing_dismissed_year` with `PATCH /v1/books/{book_id}/settings`; it
+silences that year only and records no filing.
+
 ## Accountant Handoff Package
 
 For United States books, the accountant handoff is a bookkeeping workpaper
@@ -520,6 +692,8 @@ switch from manual guidance to:
   [IRS business taxes](https://www.irs.gov/businesses/business-taxes?Tag=tips)
   and
   [IRS filing and paying business taxes](https://www.irs.gov/businesses/small-businesses-self-employed/filing-and-paying-your-business-taxes)
+- Form 1099-NEC:
+  [IRS instructions for Forms 1099-MISC and 1099-NEC](https://www.irs.gov/instructions/i1099mec)
 - official state and local tax routing:
   [USAGov state taxes](https://www.usa.gov/state-taxes)
 - US small-business accounting-method and GAAP overview:
