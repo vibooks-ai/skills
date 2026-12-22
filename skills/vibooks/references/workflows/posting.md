@@ -484,7 +484,8 @@ an order reference they asked for; keep posting remarks, evidence notes and
 bank digits in `description`. Never put bank or account details in
 `printed_note` unless the person explicitly asks for them on that document.
 `:replace` keeps the note when `printed_note` is absent; `""` or `null` clears
-it. A recurring invoice template's `printed_note` prints on every invoice it
+it. It keeps the stored `description` when that field is absent or blank. A
+recurring invoice template's `printed_note` prints on every invoice it
 creates; bills, purchase receipts, expenses, vendor refunds and vendor credits
 have no printed note.
 

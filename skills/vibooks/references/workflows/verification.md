@@ -815,7 +815,12 @@ Before closing a period:
    currency): the sum of each counterparty's posted cash movements. When
    `cash_rankings_unavailable` is present, say the ranking is not available;
    never rank customers or vendors yourself from document totals, which may
-   be in different currencies. The Overview's `income_tax_estimate` is an
+   be in different currencies. The Overview's `runway_months` is cash divided
+   by `runway_monthly_expenses`, the average expenses of the last
+   `runway_basis_months` (at most three) complete months with entries (from
+   App 1.6.9); it does not depend on the requested window, and closing entries
+   do not count. With `runway_basis_months` 0 there is not enough data: say so
+   and do not estimate it. The Overview's `income_tax_estimate` is an
    income-tax estimate on the fiscal year-to-date net income at the rate the
    person set for the book (`income_tax_estimate` in the book settings
    PATCH, admin authority); read its `status` (`estimated`, `no_net_income`,
