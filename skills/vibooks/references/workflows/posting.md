@@ -362,7 +362,8 @@ Choose the first-class sale before preparing lines:
 - put the check, ACH, wire, EFT or Interac number in the receipt's or
   payment's `reference`, and the number printed on the vendor's invoice in the
   bill's `vendor_invoice_number` (`bill_number` stays system-generated and is
-  refused when sent). On `DUPLICATE_VENDOR_INVOICE_NUMBER`, stop and ask: it
+  refused when sent). On `DUPLICATE_VENDOR_INVOICE_NUMBER` (also from `:reopen`
+  of a void bill), stop and ask: it
   usually means the bill is already recorded; send
   `allow_duplicate_vendor_invoice_number: true` only after the person confirms
   it is a different bill. To correct only the number later, use
