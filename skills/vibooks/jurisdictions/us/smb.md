@@ -524,8 +524,8 @@ numbers.
 **Correct a fact** with `:set-1099-facts` on the bill, expense, vendor credit,
 vendor refund, payment or journal entry: line treatments by `line_id`,
 `payment_channel`, `us_1099_unapplied_treatment` or `payee_vendor_id`. It
-posts nothing and works in a closed period with a `reason`; never reverse or
-reopen anything for it. A `:replace` that does not name these facts keeps
+posts nothing and works in a closed period, or before a later closed one, with a
+`reason`; never reverse or reopen anything for it. A `:replace` that does not name these facts keeps
 them; if the response warns `us_1099_treatment_dropped`, set the named line
 again.
 

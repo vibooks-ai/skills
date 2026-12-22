@@ -1314,20 +1314,26 @@ Subledger integrity rules:
   amount (and any other) with an expense to the payroll liability accounts.
   Preparation resumes with the first period holding only pay calculated in
   Vibooks, or attested provider pay not remitted outside Vibooks
+- compare the amounts of a preview's `calculation` and `calculation_snapshot` as
+  numbers: the snapshot keeps the texts its fingerprint covers
 - for supported Canadian payroll, configure the employee's effective-dated
   payroll profile, schedule, statutory payroll items, jurisdiction, and verified
   YTD history before calculation; use the employee payroll-calculation preview
   instead of entering tax deductions as operator-calculated amounts
 - Vibooks never estimates payroll rules it does not have. A preview, batch
-  or post for a pay date the installed rules do not cover returns
-  `VALIDATION_FAILED` on `pay_date`; `error.details[0]` keeps `field_path` and
-  adds `reason` (`payroll_rules_not_installed` on or after the earliest
+  or post for a pay date the installed rules do not cover returns 400
+  `PAYROLL_RULE_NOT_PUBLISHED` (`VALIDATION_FAILED` before App 1.6.9). Read
+  `next_action_details.covered_pay_dates` and `steps`; correct a mistyped pay
+  date. `error.details[0]` keeps `field_path` and adds `reason` (`payroll_rules_not_installed` on or after the earliest
   supported date, which a Vibooks update can add; `payroll_date_not_supported`
   before it), `jurisdiction`, `pay_date` and
   `alternative_operation: "payroll-runs:recordExternal"`. Have the payroll
   provider or accountant calculate that run and record its results with
   `POST /v1/books/{book_id}/payroll-runs:recordExternal`; never retry with
-  another date or province. Payroll readiness lists `rule_coverage_notices`
+  another date or province. `vacation-pay/earnings:preview` uses the same code
+  with the dates of the vacation rules: follow its own `steps`. Other vacation
+  operations answer `VACATION_RULE_RELEASE_MISSING`. Payroll readiness lists
+  `rule_coverage_notices`
   (`jurisdiction`, `coverage_ends_on` or `null`, `alternative_operation`) for
   each province or territory the book pays in whose rules end within 21 days
   or do not cover today: tell the operator that later pay dates need a
@@ -1475,6 +1481,11 @@ Subledger integrity rules:
   Do not treat a checkpoint as a refund, employee balance, authority credit,
   remittance, amended slip or filing authorization. An unavailable installed
   rule package cannot be replaced with a prior or caller-selected rule.
+  After Canadian Payroll has ended, a correction can still be finished under the
+  licence that calculated the payroll. On `NATIVE_PAYROLL_SOURCE_PROOF_REQUIRED`,
+  read `next_action_details.reason`: for `calculated_under_another_licence`, the
+  person turns on Canadian Payroll again or activates the licence that calculated
+  the payroll. Ask which; do not switch licences yourself.
 - retain later claims, agreements, directions, refunds, offsets, credits,
   recoveries, payment conflicts or uncertain evidence through the matter's
   development action. Preserve unknown dates or money with a reason; never
