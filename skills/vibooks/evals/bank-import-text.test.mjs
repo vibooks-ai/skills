@@ -35,6 +35,7 @@ test('the import steps name every list and decision of the batch', () => {
   assert.ok(lines.includes('positive raises the balance printed on the statement'))
   assert.ok(lines.includes('If the stored lines are the ones in the wrong currency, delete those and keep the new ones'))
   assert.ok(lines.includes('the bank\'s date counts: unmatch and delete the stored line, submit the bank\'s line, then match it'))
+  for (const field of ['from_account', 'to_account', 'transfer_date', 'amount']) assert.ok(lines.includes(`\`${field}\``), field)
   assert.ok(!lines.includes('create one `bank-line` per real statement line'), 'lines are not created one at a time')
 })
 
@@ -52,6 +53,8 @@ test('coverage is read before a period is closed', () => {
   const close = flat(section(verification, '## Month-End Validation'))
   assert.ok(close.includes('reconciliations/coverage?period_id='))
   assert.ok(close.includes('foreign_currency'))
+  assert.ok(close.includes('an ignored line counts too'))
+  assert.ok(close.includes('dated the period end with a `statement_ending_balance` of `0.00`'))
   for (const id of ['post-v1-books-book-id-bank-lines-batch-create', 'get-v1-books-book-id-reconciliations-coverage']) {
     assert.ok(bootstrap.includes(`\`${id}\``), id)
   }
