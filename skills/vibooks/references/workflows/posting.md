@@ -654,7 +654,13 @@ correction.
   due: edit the template, then run due templates again. A template whose
   customer or vendor is inactive or archived is skipped the same way (code
   `CUSTOMER_INACTIVE` / `VENDOR_INACTIVE`, reason `party_inactive`); tell the
-  user, then reactivate the party or pause or end the template as they decide
+  user, then reactivate the party or pause or end the template as they decide.
+  Any other refusal of a template's occurrence (App 1.6.9) also skips only that
+  template, with `reason: occurrence_refused`, the refusal's own `code` and
+  `message`, and `field` as `template.<path>`; the others still run. Always
+  read `skipped` after a run: tell the user which template was not posted and
+  why, correct what the message names or pause the template as they decide,
+  then run due templates again
 - pause a recurring template when the business event has stopped temporarily;
   patch the schedule when the cadence changed; resume only after the next
   remaining occurrence is correct
@@ -2181,8 +2187,11 @@ Subledger integrity rules:
 - tax withheld from a payment is a component with `settlement_effect: deduct`
   (App 1.6.9: on an asset or a liability account): in a `sales_rule` it is what
   the customer kept back, in a `purchase_rule` what you withhold from the
-  supplier and owe. The line's amount stays the full price; the document's
-  gross, and what is received or paid, is net of it. It is never tax collected
+  supplier and owe. In a tax-exclusive book the line's amount stays the full
+  price, and the document's gross, and what is received or paid, is net of it;
+  in a tax-inclusive book send the amount after withholding, which is what is
+  received or paid (1,000.00 with 5% withheld is a price of 1,052.63). It is
+  never tax collected
   or an input tax credit, and the sales tax return does not settle the
   withholding account
 - `TAX_SELF_ASSESSED_PAYABLE_MISSING`, `TAX_SALES_SELF_ASSESSED_UNSUPPORTED`
