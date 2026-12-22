@@ -137,7 +137,9 @@ official jurisdiction preset. Use this routing:
    a single-member LLC is `sole_proprietorship` unless it elected corporate
    treatment, a multi-member LLC is `partnership` unless it elected corporate
    treatment)
-2. set the true operating currency, usually `USD`
+2. set the true operating currency, usually `USD`, in the accounting policy;
+   until that policy exists the book has no currency and the 1099-NEC reads
+   are refused (`INFORMATION_RETURN_CURRENCY_MISMATCH`)
 3. choose the nearest official Vibooks industry preset when one clearly fits
 4. preview and apply the US small-business chart template (see "Tax
    Classification, US Chart Template And Tax Return Lines" below), then add
