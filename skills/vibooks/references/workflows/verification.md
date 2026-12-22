@@ -87,6 +87,9 @@ Rules:
   appear to fit
 - the replacement tax code must support the same document direction and post to
   the same tax control account
+- a code that withholds or self-assesses tax can only be exchanged for one that
+  posts the same amounts to the same accounts (`TAX_ACCOUNT_MISMATCH`
+  otherwise): void the document and enter a corrected one
 - when the replacement rate differs from the historical implied rate, provide
   `tax_override_reason` so Vibooks can preserve the already-posted tax amount
   with `tax_amount_override`

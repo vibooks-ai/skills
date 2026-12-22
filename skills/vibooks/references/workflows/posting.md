@@ -2172,6 +2172,24 @@ Subledger integrity rules:
   claimable ITC, so never post the self-assessment by hand. In Canada, an
   imported service acquired for use exclusively in commercial activities needs
   no self-assessment, so do not give it a reverse-charge tax code
+- self-assessed purchase tax that is not recovered (US use tax, a
+  self-assessed provincial tax) is a `purchase_rule` with one component,
+  `settlement_effect: none` on the tax payable (liability) account (App 1.6.9):
+  a 1,000.00 bill at 5% posts 1,050.00 of cost, 1,000.00 to the supplier and
+  50.00 to the authority, and the return reports the 50.00 once. Never add the
+  tax to the bill's amount or post it by hand
+- tax withheld from a payment is a component with `settlement_effect: deduct`
+  (App 1.6.9: on an asset or a liability account): in a `sales_rule` it is what
+  the customer kept back, in a `purchase_rule` what you withhold from the
+  supplier and owe. The line's amount stays the full price; the document's
+  gross, and what is received or paid, is net of it. It is never tax collected
+  or an input tax credit, and the sales tax return does not settle the
+  withholding account
+- `TAX_SELF_ASSESSED_PAYABLE_MISSING`, `TAX_SALES_SELF_ASSESSED_UNSUPPORTED`
+  and `TAX_COMPONENT_ACCOUNT_SIDE_INVALID` on a line's `tax_code_id` mean the
+  code's rule cannot be right for that document. Fix the rule or choose the
+  right code as the message says; do not post the document without its tax or
+  as a manual entry instead
 - if a transaction is partially settled, keep the remaining open amount in the
   subledger instead of forcing full settlement
 - use inventory adjustments only for stock counts, shrinkage, spoilage,
