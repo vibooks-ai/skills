@@ -362,7 +362,8 @@ Choose the first-class sale before preparing lines:
 - put the check, ACH, wire, EFT or Interac number in the receipt's or
   payment's `reference`, and the number printed on the vendor's invoice in the
   bill's `vendor_invoice_number` (`bill_number` stays system-generated and is
-  refused when sent). On `DUPLICATE_VENDOR_INVOICE_NUMBER`, stop and ask: it
+  refused when sent). On `DUPLICATE_VENDOR_INVOICE_NUMBER` (also from `:reopen`
+  of a void bill), stop and ask: it
   usually means the bill is already recorded; send
   `allow_duplicate_vendor_invoice_number: true` only after the person confirms
   it is a different bill. To correct only the number later, use
@@ -654,7 +655,13 @@ correction.
   due: edit the template, then run due templates again. A template whose
   customer or vendor is inactive or archived is skipped the same way (code
   `CUSTOMER_INACTIVE` / `VENDOR_INACTIVE`, reason `party_inactive`); tell the
-  user, then reactivate the party or pause or end the template as they decide
+  user, then reactivate the party or pause or end the template as they decide.
+  Any other refusal of a template's occurrence (App 1.6.9) also skips only that
+  template, with `reason: occurrence_refused`, the refusal's own `code` and
+  `message`, and `field` as `template.<path>`; the others still run. Always
+  read `skipped` after a run: tell the user which template was not posted and
+  why, correct what the message names or pause the template as they decide,
+  then run due templates again
 - pause a recurring template when the business event has stopped temporarily;
   patch the schedule when the cadence changed; resume only after the next
   remaining occurrence is correct
@@ -2176,6 +2183,27 @@ Subledger integrity rules:
   claimable ITC, so never post the self-assessment by hand. In Canada, an
   imported service acquired for use exclusively in commercial activities needs
   no self-assessment, so do not give it a reverse-charge tax code
+- self-assessed purchase tax that is not recovered (US use tax, a
+  self-assessed provincial tax) is a `purchase_rule` with one component,
+  `settlement_effect: none` on the tax payable (liability) account (App 1.6.9):
+  a 1,000.00 bill at 5% posts 1,050.00 of cost, 1,000.00 to the supplier and
+  50.00 to the authority, and the return reports the 50.00 once. Never add the
+  tax to the bill's amount or post it by hand
+- tax withheld from a payment is a component with `settlement_effect: deduct`
+  (App 1.6.9: on an asset or a liability account): in a `sales_rule` it is what
+  the customer kept back, in a `purchase_rule` what you withhold from the
+  supplier and owe. In a tax-exclusive book the line's amount stays the full
+  price, and the document's gross, and what is received or paid, is net of it;
+  in a tax-inclusive book send the amount after withholding, which is what is
+  received or paid (1,000.00 with 5% withheld is a price of 1,052.63). It is
+  never tax collected
+  or an input tax credit, and the sales tax return does not settle the
+  withholding account
+- `TAX_SELF_ASSESSED_PAYABLE_MISSING`, `TAX_SALES_SELF_ASSESSED_UNSUPPORTED`
+  and `TAX_COMPONENT_ACCOUNT_SIDE_INVALID` on a line's `tax_code_id` mean the
+  code's rule cannot be right for that document. Fix the rule or choose the
+  right code as the message says; do not post the document without its tax or
+  as a manual entry instead
 - if a transaction is partially settled, keep the remaining open amount in the
   subledger instead of forcing full settlement
 - use inventory adjustments only for stock counts, shrinkage, spoilage,
