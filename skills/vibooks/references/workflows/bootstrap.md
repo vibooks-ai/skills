@@ -83,12 +83,14 @@ Useful operations include:
 - `post-v1-books-book-id-document-templates-template-id-set-default`
 - `post-v1-books-book-id-document-templates-template-id-reset`
 - `post-v1-books-book-id-documents-document-type-document-id-render`
+- `post-v1-books-book-id-bank-lines-batch-create` (the lines of a statement file)
 - `post-v1-books-book-id-bank-lines`
 - `post-v1-books-book-id-bank-lines-line-id-create-processor-settlement`
 - `post-v1-books-book-id-settlements`
 - `post-v1-books-book-id-settlements-settlement-id-reverse`
 - `post-v1-books-book-id-settlements-settlement-id-replace`
 - `post-v1-books-book-id-reconciliations`
+- `get-v1-books-book-id-reconciliations-coverage` (before closing a period)
 - report operations under `get-v1-books-book-id-reports-*`
 - `post-api-admin-export-accountant-package`
 
