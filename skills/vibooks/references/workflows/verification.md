@@ -1172,17 +1172,20 @@ accounts are not reconciled (`warning: true`) and since when
 (`reconciled_through`); `message` says why. It is a warning; the user may still
 close, and the close repeats it in `warnings`. Also name the accounts in state
 `foreign_currency`: Vibooks has not checked them. With `warning: false` the
-account is kept in another currency. With `warning: true` it has statement lines
-in the book's currency and in another one: find the lines that do not belong to
-it, delete them (unmatch a matched one first; an ignored line counts too), then
-reconcile. An account emptied during the month is cleared by a reconciliation
-dated the period end with a `statement_ending_balance` of `0.00`. Reactivate an
-inactive account before reconciling it. For an account that has no statements,
-such as petty cash, create a new account with `statement_account_kind: "none"`
-and move the balance to it with a journal entry; the kind of an account that has
-entries cannot be changed. `/transfers` does not take such an account: record
-cash drawn from the bank with `:create-entry` on the bank line or a journal
-entry.
+account is kept in another currency. With `warning: true` lines in another
+currency stop the reconciliation, and an ignored line counts too. If it also has
+lines in the book's currency, find the lines that do not belong to it and delete
+them (unmatch a matched one first), then reconcile if the account is kept in the
+book's currency. If all its lines in the other currency are ignored, the
+statement was sent in the wrong currency: delete them, send it again in the
+book's currency, then reconcile. An account emptied during the month is cleared
+by a reconciliation dated the period end with a `statement_ending_balance` of
+`0.00`. Reactivate an inactive account before reconciling it. For an account
+that has no statements, such as petty cash, create a new account with
+`statement_account_kind: "none"` and move the balance to it with a journal
+entry; the kind of an account that has entries cannot be changed. `/transfers`
+does not take such an account: record cash drawn from the bank with
+`:create-entry` on the bank line or a journal entry.
 
 Before closing a period, also complete the source review, statement
 reconciliations, and report checks, then read the current period and live close

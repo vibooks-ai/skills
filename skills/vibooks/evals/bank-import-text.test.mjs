@@ -54,6 +54,8 @@ test('coverage is read before a period is closed', () => {
   assert.ok(close.includes('reconciliations/coverage?period_id='))
   assert.ok(close.includes('foreign_currency'))
   assert.ok(close.includes('an ignored line counts too'))
+  assert.ok(close.includes('delete them, send it again in the book\'s currency, then reconcile'))
+  assert.ok(close.includes('then reconcile if the account is kept in the book\'s currency'))
   assert.ok(close.includes('dated the period end with a `statement_ending_balance` of `0.00`'))
   for (const id of ['post-v1-books-book-id-bank-lines-batch-create', 'get-v1-books-book-id-reconciliations-coverage']) {
     assert.ok(bootstrap.includes(`\`${id}\``), id)
