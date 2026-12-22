@@ -313,8 +313,8 @@ Default priority:
   source materials clearly establish the party and that master record is needed
 - create `items` when repeated products, services, or purchase categories
   clearly need reusable default accounts, tax codes, or prices
-- use `bank-lines` for real bank, debit-card, and credit-card statement lines
-  when the materials are statement evidence
+- use `bank-lines:batchCreate` for real bank, debit-card, and credit-card
+  statement lines when the materials are statement evidence
 - prefer first-class document workflows over manual journals when the materials
   support them
 - populate as many fields as the materials support, but do not invent parties,
@@ -767,9 +767,11 @@ genuinely different.
 
 Common patterns:
 
-- bank account, checking account, debit card account, petty cash: `asset`,
-  `debit`, `cash` or `bank`; when tied to statements, use statement role
-  `bank_asset`
+- bank account, checking account, debit card account: `asset`, `debit`, `cash`
+  or `bank`; when tied to statements, use statement role `bank_asset`
+- petty cash and other cash without a statement: `asset`, `debit`, `cash`, and
+  **always** `statement_account_kind: "none"`; it cannot be changed after the
+  first entry
 - accounts receivable: `asset`, `debit`, `current_asset`
 - inventory: `asset`, `debit`, `inventory`
 - prepaid expense: `asset`, `debit`, `prepaid`
@@ -914,8 +916,10 @@ Use:
   any license with payroll; `payroll-runs` for payroll calculated in Vibooks
   (Canadian Payroll)
 - `opening-balances` for cutover balances
-- `bank-lines` plus `reconciliations` for bank, debit, and credit-card
-  statement accounts
+- `bank-lines:batchCreate` for the lines of a statement file, checked first
+  with `check_only: true`, then `reconciliations`, for bank, debit, and
+  credit-card statement accounts (Statement Lines in
+  `references/workflows/verification.md`)
 - `bank-lines/{lineId}:create-processor-settlement` only as a statement-line
   shortcut when the evidence is a payout that should still become a canonical
   `settlement`
