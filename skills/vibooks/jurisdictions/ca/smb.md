@@ -1067,7 +1067,7 @@ How Vibooks treats each tax:
   7% PST the book cannot recover has a register cost of 1,070.00), so the
   register and its depreciation agree with the ledger
 - in a Canadian book every component reads `resolved_tax_identity`
-  (`gst_hst`, `qst`, `pst`, `rst` or `unclassified`); a return lists any
+  (`gst_hst`, `qst`, `pst`, `rst`, `other_tax_own_return` or `unclassified`); a return lists any
   `unclassified` figures as such and never splits them
 
 Return reads to act on (Canadian books only):
@@ -1115,6 +1115,22 @@ current rate for that tax is refused with `rate_inconsistent`. Set the book's
 province first: `tax_identity` is refused with `region_required` while it is
 unknown.
 
+In a BC, SK or MB book Vibooks refuses a code that may hold PST or RST without
+saying so. On `identity_required`, read `next_action`; it names every component
+to settle:
+
+- PST or RST on sales: `tax_identity`, `filed_separately: true` and its own tax
+  payable account. On purchases: `tax_identity`, `recoverable: false`, no
+  `account_id`. The official special rates (for example BC 10% on liquor and 8%
+  on accommodation) are accepted
+- a tax that is neither GST/HST nor PST, RST or QST and has a return of its own
+  (BC's MRDT, Saskatchewan's liquor consumption tax, a levy):
+  `tax_identity: "other_tax_own_return"`, otherwise like PST, at any rate
+- 8%, 9% or 10% beside the 5% GST can be PST or the provincial part of an HST.
+  Ask what the business sells or where it ships; do not guess
+
+Other cases:
+
 - a Québec GST registrant that is not registered for QST: a purchase code
   with GST recoverable on the GST/HST recoverable account and QST as
   `tax_identity: "qst"`, `recoverable: false`, no account
@@ -1150,8 +1166,8 @@ with the person's own reason.
 
 1. Preview with
    `POST /v1/books/{book_id}/tax-codes/{tax_code_id}:classify-components-preview`
-   and `{components: [{side, code, tax_identity}]}` (`gst_hst`, `qst`, `pst`
-   or `rst`) for each component without an identity. It writes nothing and
+   and `{components: [{side, code, tax_identity}]}` (`gst_hst`, `qst`,
+   `pst`, `rst` or `other_tax_own_return`) for each component without an identity. It writes nothing and
    needs the `read` scope. Vibooks sets `filed_separately` itself where it is
    required (a sales PST or RST component, or QST in a book outside Québec).
 2. Show the person `resulting_rules`, `cutoff_return` (the latest filed
@@ -1172,6 +1188,19 @@ with the person's own reason.
 A classification only adds identities. It never changes an identity already
 set, a rate, an account or `recoverable`; a code set up wrongly is set
 inactive and replaced, not edited.
+
+Before filing, read `unclassified_tax_codes` on the draft. The return waits only
+for a code with `required_before_filing: true`. Follow its `reason`:
+
+- `classify_components`: classify the code as above
+- `correct_documents`: if one of `accepted_classifications` is the true tax,
+  classify with it; that settles every document at once. Otherwise correct each
+  of `open_documents` as its `correction` says (below), on `correction_date`,
+  with a code that names its taxes. Refresh the return, then file
+- `takes_back_filed_tax` and `no_correction_left` need nothing. For the second,
+  tell the person that provincial tax may be in the figures. Provincial tax in a
+  return already filed is corrected with the CRA for that period, not on the
+  next return
 
 When the preview is refused (`accepted: false`), read `blocked`:
 
@@ -1215,6 +1244,14 @@ dialog show the same path):
   entry): `POST …/entries/{entry_id}:reverse` with `reversal_date` equal to
   the original's posting date and the person's reason, then enter it again on
   the same date with the replacement code.
+- `correction: "take_back_reenter"` (the stock has moved since, so `:replace` is
+  refused): send `correction_steps` in order, each to its `endpoint` with `date`
+  in its `date_fields`. Use an income or expense account instead of `item_id`,
+  the same one in both documents, and the document's own amounts, currency,
+  customer or vendor. `tax_code` says `same` (the old code) or `replacement`.
+  Stock and cost stay as they are.
+- `correction: "own_workflow"`: only the workflow that wrote the entry corrects
+  it. `none`: nothing takes its tax back any more. A return waits for neither.
 - Only when `period_closed` is true, send the preview's
   `proposed_posting_date` (or use it as the `reversal_date`); the correction
   then lands in that open period, and the old and new amounts may fall on

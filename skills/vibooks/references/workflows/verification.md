@@ -89,9 +89,10 @@ Rules:
   the same tax control account
 - a code that withholds or self-assesses tax can only be exchanged for one that
   posts the same amounts to the same accounts (`TAX_ACCOUNT_MISMATCH`
-  otherwise), and a purchase code without a tax receivable account of its own,
-  such as a use-tax code with only a payable component, cannot be exchanged
-  (`TAX_ACCOUNT_REQUIRED`): void the document and enter a corrected one
+  otherwise); use-tax codes can replace each other. On `TAX_ACCOUNT_MISMATCH`,
+  send the invoice or bill again with `:replace` and the right code on its lines.
+  It works on paid and partly credited documents, which cannot be voided. If the
+  message says the stock has moved since, follow the requests it lists instead
 - when the replacement rate differs from the historical implied rate, provide
   `tax_override_reason` so Vibooks can preserve the already-posted tax amount
   with `tax_amount_override`
@@ -123,6 +124,8 @@ The summary exposes, per tax code:
 - `net_tax` as sales tax less claimable purchase tax
 - `self_assessed_tax_total` for tax self-assessed on reverse-charge purchases
   (line 405 of a GST/HST return), not part of `net_tax`
+- outside Canada, copy `net_tax_with_self_assessed` of the return to the
+  authority's form, not `net_tax`
 - `tax_owing_total` as `net_tax` plus `self_assessed_tax_total`: the tax owing
   (positive) or refundable (negative)
 - `source_currency`, `scale`, `posting_scale`, `reporting_scale`, and
