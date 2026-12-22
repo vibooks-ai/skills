@@ -525,7 +525,8 @@ yourself, then send its lines in one request.
    - A negative balance is refused until you confirm it. Send
      `negative_balance_confirmed: true` only when the statement itself shows an
      overdrawn bank account or a card company that owes the business, and the
-     totals in words agree with the statement.
+     totals in words agree with the statement. A card file that prints the
+     amount owed as a negative number is not that case: see step 3.
 5. For each entry of `suspected_duplicates`, compare the file with the stored
    line. Remove the line if it is the same transaction. If it is another one,
    for example two equal purchases on one day, list every match in
