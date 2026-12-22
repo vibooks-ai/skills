@@ -399,6 +399,11 @@ name or address: a contractor's is refused (`VENDOR_TAX_ID_IS_TIN`, or
 
 **Set up once:**
 
+On a book that has not been set up, begin with the summary (below):
+`undecided_vendors` names the vendors without a decision whose payments, once
+someone says what they were for, may reach the threshold. Settle those first,
+with steps 1 and 2, until the list is empty.
+
 1. Ask which vendors are contractors, and record each one:
    `PUT /v1/books/{book_id}/vendors/{vendor_id}/1099-profile` with
    `payee_status: payee`, `legal_name` and `tax_classification`
@@ -408,6 +413,9 @@ name or address: a contractor's is refused (`VENDOR_TAX_ID_IS_TIN`, or
    `refused`, ...). A field you leave out keeps its value; `null` clears it.
    Say `not_payee` for a vendor the person rules out, so it is not asked again.
    Corporations stay listed as exempt, except law firms (`is_attorney`).
+   When tax must be withheld from a contractor (no TIN given, or an IRS
+   notice), record `backup_withholding` (`required_missing_tin` or
+   `required_irs_notice`) with `backup_withholding_since`.
 2. Say what payments on each account are for:
    `GET /v1/books/{book_id}/1099-treatments?filter=unclassified`, then
    `POST /v1/books/{book_id}/1099-treatments:batchSet`. `nec` is services,
@@ -427,7 +435,11 @@ expense with the vendor, and send `payment_channel` from the bank statement:
 `third_party_network` or `other`. Only card payments and Form 1099-K networks
 are left off; Zelle and bank transfers are `ach` and count. An expense funded
 by a credit-card account counts as a card payment by itself. A journal entry
-or a bank line that pays a contractor names `payee_vendor_id`. A deposit paid
+of your own (any `source_type`) or a bank line that pays a contractor names
+`payee_vendor_id`. `ENTRY_NOT_A_PAYMENT` means the entry credits no bank or
+card account, or a document posted it: record the fact on the document. An
+entry that pays cash wages from petty cash cannot name a payee; record an
+expense with the vendor instead. A deposit paid
 before the bill counts in the year it is paid, as services; if it is not (a
 refundable deposit), send `us_1099_unapplied_treatment`. Read `warnings` in
 the response and pass them on.
@@ -436,6 +448,9 @@ the response and pass them on.
 `GET /v1/books/{book_id}/reports/1099-nec?payment_year=2026`. Per contractor:
 `box_1a`, `box_4`, `excluded` by reason, `not_yet_classified` and `status`:
 
+`box_1a` is the amount before deductions: tax a bill kept back from the
+contractor (`tax_withheld`, a state's withholding) is in it.
+
 - `must_file`: at or above the threshold; or tax was withheld (`box_4` above
   zero), whatever the amount and also when the contractor is otherwise exempt
 - `needs_review`: could reach it once `not_yet_classified` is decided
@@ -443,8 +458,11 @@ the response and pass them on.
   `nothing_reportable`: no Form 1099-NEC from these figures
 
 Before you give the answer, go through what nobody has decided:
+`undecided_vendors` (their open amounts may reach the threshold),
 `possible_payees` (vendors paid for services without a 1099 decision),
-`entries_without_payee`, and `needs_review`. They are in no total. Then
+`entries_without_payee`, and `needs_review`. They are in no total. While
+`undecided_vendors` lists anyone, never call the answer finished or say that
+nobody else needs a form: name the vendors and the amounts still open. Then
 `GET .../reports/1099-nec/vendors/{vendor_id}?payment_year=` shows every
 payment behind a figure, with its method, parts and bills;
 `payment_channel_source: unrecorded` means nobody said how it was paid. The
@@ -461,10 +479,15 @@ reopen anything for it. A `:replace` that does not name these facts keeps
 them; if the response warns `us_1099_treatment_dropped`, set the named line
 again.
 
+**Two records of one contractor:** merge them
+(`POST .../vendors/{vendor_id}:merge`); facts only one has are kept.
+`VENDOR_MERGE_1099_CONFLICT` names the facts that differ: ask the person which
+is right, record it on both, then merge.
+
 **Tax withheld from a contractor (backup withholding).** When a contractor
-gives no TIN or the IRS sends a notice, the payer withholds tax. The warning
-`backup_withholding_expected` gives `suggested_amount`; ask the person whether
-the tax was really withheld, and never record it because of the warning. Then:
+gives no TIN or the IRS sends a notice, backup withholding may apply. The
+warning `backup_withholding_expected` gives `suggested_amount`; ask the person
+whether the tax was really withheld, and never record it because of the warning. Then:
 
 - on `POST .../payments` send `amount_total` (the cash paid),
   `backup_withholding_amount` and `applications` that add up to both: a bill
