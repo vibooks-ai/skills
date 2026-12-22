@@ -456,6 +456,45 @@ reopen anything for it. A `:replace` that does not name these facts keeps
 them; if the response warns `us_1099_treatment_dropped`, set the named line
 again.
 
+**Tax withheld from a contractor (backup withholding).** When a contractor
+gives no TIN or the IRS sends a notice, the payer withholds tax. The warning
+`backup_withholding_expected` gives `suggested_amount`; ask the person whether
+the tax was really withheld, and never record it because of the warning. Then:
+
+- on `POST .../payments` send `amount_total` (the cash paid),
+  `backup_withholding_amount` and `applications` that add up to both: a bill
+  of 1,000.00 paid with 760.00 and 240.00 withheld is applied 1,000.00. On an
+  expense the lines keep the full cost
+- such a payment is applied and unapplied in full. On `:replace` always send
+  `backup_withholding_amount`, `0.00` when nothing was withheld
+- never on a card or Form 1099-K network payment
+- the withheld tax is owed on account 2360, Backup Withholding Payable. When
+  the person pays the IRS, record an expense whose line is that account
+
+**Full TINs and the export for the preparer.** Totals need no full TIN. When
+the person wants a file with full TINs, follow the SIN steps in
+`references/install-access.md` (recovery key, unlock,
+import), with these differences:
+
+- read `GET /v1/books/{book_id}/statutory-identifier-coverage` (no payroll
+  module needed); `us_payees` lists each contractor as `stored`, `missing` or
+  `last_four_changed`
+- record `tin_type` and `tin_last_four` in the 1099 profile first; a row
+  without them is refused with `tin_not_recorded`
+- the import file the person prepares has rows
+  `us_payee_tin:{vendor code}`; or the person uses `Enter TIN` in the app
+- export with the host request `statutory.us_1099_nec_export` `{book_id,
+  payment_year, folder, formats}` to the folder the person names. Relay
+  `missing_tin` (left empty in the file) and give the path; never open the
+  file. If a figure changed after the summary was shown, ask again with the
+  new phrase
+
+**January reminder.** The task family `us_1099_nec` (`filing_due`) comes up
+from January 1 to the due date while a form is due. When the person says the
+forms are filed or someone else files them, set
+`us_1099_filing_dismissed_year` with `PATCH /v1/books/{book_id}/settings`; it
+silences that year only and records no filing.
+
 ## Accountant Handoff Package
 
 For United States books, the accountant handoff is a bookkeeping workpaper
