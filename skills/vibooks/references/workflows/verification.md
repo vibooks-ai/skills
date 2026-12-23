@@ -726,8 +726,15 @@ Statement-account review rule:
 - after correcting, cancelling or reversing a document, read `warnings` (App
   1.6.9): for `BANK_LINES_REOPENED` match each named line to the entry that
   records it now, or review it again; for `RECONCILIATION_NEEDS_REVIEW` tell
-  the person which reconciliations no longer agree and create new ones from
-  the statements
+  the person which reconciliations no longer agree (`reconciliations` gives
+  account and statement date; the warning can come alone) and create new ones
+  from the statements
+- a deposit or transfer with a `BANK_DEPOSIT_UNREADABLE` or
+  `TRANSFER_UNREADABLE` warning has no reliable amount (App 1.6.9): read
+  its posted lines (`posted_lines` of a deposit, `lines` of a transfer), never
+  guess one, and reverse it if it is wrong
+- if a reconciliation dated today is refused in a book without a time zone,
+  offer to set the book's `time_zone`
 
 ### Credit Cards
 

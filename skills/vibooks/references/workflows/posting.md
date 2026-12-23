@@ -1074,7 +1074,9 @@ Subledger integrity rules:
 - a settlement matched to a bank statement line keeps that line's amount as its
   net payout when replaced (`SETTLEMENT_BANK_MATCH_NOT_KEPT`); to record a
   different payout, unmatch the line first (`bank-lines/{id}:unmatch`), then
-  replace the settlement and match again
+  replace the settlement and match again. When the line was reviewed as an
+  exception, the refusal names `:unreview` instead (App 1.6.9); ask the person
+  before undoing a review
 - a statement line in the book's currency matches an entry by its
   book-currency amount whatever the document's currency (a USD receipt
   deposited to a CAD bank matches the CAD the bank credited); a line in another
