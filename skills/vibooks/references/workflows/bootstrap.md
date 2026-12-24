@@ -176,6 +176,21 @@ Run setup in this order:
     with `items/{item_id}:record-opening-stock`
 15. start routine posting only after the opening balances tie out
 
+Through the API, steps 5 to 12 are these requests, in this order. Read each
+one with `vibooks-cli describe` (or `GET /v1/describe`) before the first use:
+
+1. `POST /v1/companies` (or `PATCH` an existing one) with its country and region
+2. `POST /v1/books` with the `company_id`, a `name`, and the confirmed
+   `time_zone`; for a US book also set `tax_entity_type` once the person has
+   named the federal return
+3. the jurisdiction profile's apply operation, when the profile has one
+4. `POST /v1/books/{book_id}/policies`, unless the book already has the
+   effective policy the person wants
+5. `POST /v1/books/{book_id}/fiscal-years`, then `GET .../periods` to confirm
+   that the month to post in has `posting_status: open`
+6. `GET /v1/book-presets`, then the book's presets apply operation; for a US
+   book also the chart template preview and apply of the US profile
+
 ### The Next Fiscal Year
 
 Posting needs a fiscal year whose periods contain the date; Vibooks does not

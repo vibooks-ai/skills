@@ -262,6 +262,9 @@ without it gets the task "Set the tax classification".
   behind each amount, the unmapped accounts, the equity activity and a
   reconciliation to book net income. The year must be a fiscal year of the
   book. Pick the line set's tax year from the year the return is for.
+- After applying an industry preset, read `filter=unmapped` once: preset
+  accounts such as 5075 Merchant Fees and 5085 Platform Commissions may have no
+  line yet. Propose a line and let the person or their preparer confirm it.
 - Review notes (book depreciation, 50% meals, charitable limits and others)
   mark amounts the preparer adjusts. They are book amounts, not tax amounts.
 - Do not post closing entries to move distributions into capital: an entry
@@ -335,6 +338,10 @@ Revenue in Washington):
   account; omit `offset_account_id`. Agency returns wait until every part
   has an agency (`TAX_AGENCY_ASSIGNMENT_INCOMPLETE`, task
   `tax_agency_setup`, item `assignment_incomplete`)
+
+A sale entered without a tax code appears in no return. When the form asks for
+total or exempt sales, take them from the income reports and say so; never
+present a return's taxable amount as all sales of the period.
 
 Tell the person before creating the first agency: a book with tax agencies
 cannot go back to Vibooks 1.6.8. Its backups are bundle version 8, which 1.6.8

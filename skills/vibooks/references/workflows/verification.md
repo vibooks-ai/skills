@@ -258,7 +258,10 @@ Rules:
 - prepare a draft return for the true filing period and review its rows,
   `adjustments`, `net_tax` and `settlement_amount` with the person before
   filing (`tax-returns/{id}:file`), and file only once the period data is
-  complete and the person says to file it; send their words as `reason`
+  complete and the person says to file it; send their words as `reason`.
+  Always send `filing_date`, the day the return was sent to the authority; ask
+  the person when you do not know it. Without it Vibooks records the posting
+  date, which is the end of the period
 - `net_tax` is exactly the net tax to enter on the form (line 109 of a
   GST/HST return). `self_assessed` rows total `self_assessed_tax`, the tax
   self-assessed on reverse-charge purchases (line 405), reported outside

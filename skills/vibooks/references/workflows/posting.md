@@ -187,7 +187,9 @@
 - to choose a posting date, read `GET /v1/books/{book_id}/periods` and choose a
   date in a period whose `posting_status` is `open`, not one whose `status` is
   `open`: `status` is the period's own close, and a closed period also locks
-  every date before it (`PERIOD_CLOSED`, naming the closed period).
+  every date before it (`PERIOD_CLOSED`, naming the closed period, the last
+  locked day and the request that reopens it). Offer the person both ways: a
+  date in an open period, or reopening the period.
   `locked_by_period_id` names the later period that locks this one. Reopen
   periods from the latest back (`PERIOD_REOPEN_OUT_OF_ORDER` otherwise) before
   posting a back-dated correction. A Core before App 1.6.9 answers no
@@ -1565,6 +1567,8 @@ Subledger integrity rules:
   - `template_amount_invalid`: edit the recurring template
   - never send a stored fraction finer than the posting scale as an apply
     amount; clear it from this review first
+- when a task's target names an `endpoint`, it also names the `method`: use
+  both as given
 - task `priority` `Critical` and `High` need attention before routine posting
   or close work, `Due Soon` is the next follow-up and `Housekeeping` is
   routine; read the detail of any other value before ranking it. `High`
@@ -1854,6 +1858,9 @@ Subledger integrity rules:
   fresh preview fingerprint; the new preparation continues the cancelled
   record's lineage as its next revision. A current prepared record still
   refuses a second preparation with `PAYROLL_REMITTANCE_PERIOD_EXISTS`.
+  From App 1.6.9 a run sent with `:replace` keeps the accounts and dimensions
+  of the run it replaces for every component that sends none; to move it, send
+  them in the request, and send an empty `dimensions` list to remove them.
   Posting, batch posting or replacing a run whose pay date falls in the period
   of a prepared or paid remittance (CRA, or Revenu Québec for a Quebec
   employee) is refused with `PAYROLL_REMITTANCE_PERIOD_ALREADY_PREPARED` or
@@ -2455,6 +2462,34 @@ activity or a later run covers it.
 
 ## Common Posting Patterns
 
+- purchase without a receipt: record it only from other evidence that shows
+  the date, the amount and the payee (a card or bank statement line, an order
+  confirmation), attach that evidence, say in the description that the receipt
+  is missing, and claim no recoverable tax without the document the tax
+  authority requires. Ask the person what was bought; never guess the account
+- purchase that may be an asset: ask whether it will be used for more than a
+  year and whether it reaches the amount from which the business (or its tax
+  preparer) records an asset. If so, record it on a fixed-asset account and
+  create the fixed asset; otherwise it is an expense. Do not decide a
+  tax election, such as a de minimis threshold, for the person
+- wrong expense: `expenses/{expense_id}:replace` corrects it and
+  `expenses/{expense_id}:cancel` takes it back; both reverse the old entry and
+  keep the history. Do not reverse its entry by hand and do not post an
+  opposite expense
+- purchase to prepare without posting it: an expense or bill posts at once and
+  has no draft. Show the person the proposal in words and create it after they
+  agree, or create a draft journal entry when they want something saved in the
+  book. A draft keeps its month from closing until it is posted or deleted
+- goods returned while the refund is still to come: record the credit now
+  (credit note for a customer, vendor credit for a supplier) on the date of the
+  return, and the money with `customer-refunds` or `vendor-refunds` against
+  that credit when it arrives. Do not wait for the money to record the return,
+  and do not record the money as new income
+- account of a purchase line: name the account on every line; a line without
+  one is refused when the book's default is of another kind
+- credit for a bill: send the bill's own `ap_account_id` with the vendor
+  credit. Without it the credit goes to the vendor's or the book's default
+  payables account and cannot be applied to a bill on another one
 - direct cash sale: prefer `sales-receipt`; economically it debits bank or
   cash and credits revenue
 - processor-funded customer sale: prefer `sales-receipt` with
