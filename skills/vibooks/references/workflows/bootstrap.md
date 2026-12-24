@@ -177,11 +177,13 @@ Run setup in this order:
 15. start routine posting only after the opening balances tie out
 
 Through the API, steps 5 to 12 are these requests, in this order. Read each
-one with `vibooks-cli describe` (or `GET /v1/describe`) before the first use:
+one with `vibooks-cli describe` (or
+`GET /v1/describe?route=<path>&method=<METHOD>`) before the first use:
 
 1. `POST /v1/companies` (or `PATCH` an existing one) with its country and region
 2. `POST /v1/books` with the `company_id`, a `name`, and the confirmed
-   `time_zone`; for a US book also set `tax_entity_type` once the person has
+   `time_zone` and `approval_level` (without it the book is `light`); for a US
+   book also set `tax_entity_type` once the person has
    named the federal return
 3. the jurisdiction profile's apply operation, when the profile has one
 4. `POST /v1/books/{book_id}/policies`, unless the book already has the

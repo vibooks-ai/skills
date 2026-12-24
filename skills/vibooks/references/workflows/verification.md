@@ -262,10 +262,12 @@ Rules:
   Always send `filing_date`, the day the return was sent to the authority; ask
   the person when you do not know it. Without it Vibooks records the posting
   date, which is the end of the period
-- `net_tax` is exactly the net tax to enter on the form (line 109 of a
-  GST/HST return). `self_assessed` rows total `self_assessed_tax`, the tax
-  self-assessed on reverse-charge purchases (line 405), reported outside
-  `net_tax`. `adjustments` (`prior_report_correction`, `late_tax_collected`,
+- in a Canadian book `net_tax` is exactly the net tax to enter on the form
+  (line 109 of a GST/HST return), and `self_assessed` rows total
+  `self_assessed_tax`, the tax self-assessed on reverse-charge purchases
+  (line 405), reported outside `net_tax`. In any other book the amount for the
+  form is `net_tax_with_self_assessed`, which includes self-assessed tax such
+  as US use tax. `adjustments` (`prior_report_correction`, `late_tax_collected`,
   `late_tax_self_assessed`) correct earlier returns: report them as
   corrections of those returns, outside the current form.
   `settlement_amount` (`net_tax` plus `self_assessed_tax` plus
@@ -770,6 +772,10 @@ Statement-balance direction rules:
 ## Month-End Validation
 
 Before closing a period:
+
+Record what the month still lacks first: depreciation of fixed assets
+(`fixed-assets/{asset_id}:depreciate`), due recurring templates and
+recognition schedules.
 
 1. run trial balance; in a later fiscal year its revenue and expense accounts
    hold the current fiscal year only, and earlier years' profit or loss is the

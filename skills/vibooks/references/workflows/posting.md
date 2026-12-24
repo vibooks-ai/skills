@@ -1567,8 +1567,8 @@ Subledger integrity rules:
   - `template_amount_invalid`: edit the recurring template
   - never send a stored fraction finer than the posting scale as an apply
     amount; clear it from this review first
-- when a task's target names an `endpoint`, it also names the `method`: use
-  both as given
+- from App 1.6.9 a task target that names an `endpoint` also names its
+  `method`: use both, and fill in an id that stands in braces
 - task `priority` `Critical` and `High` need attention before routine posting
   or close work, `Due Soon` is the next follow-up and `Housekeeping` is
   routine; read the detail of any other value before ranking it. `High`
@@ -1858,9 +1858,11 @@ Subledger integrity rules:
   fresh preview fingerprint; the new preparation continues the cancelled
   record's lineage as its next revision. A current prepared record still
   refuses a second preparation with `PAYROLL_REMITTANCE_PERIOD_EXISTS`.
-  From App 1.6.9 a run sent with `:replace` keeps the accounts and dimensions
-  of the run it replaces for every component that sends none; to move it, send
-  them in the request, and send an empty `dimensions` list to remove them.
+  From App 1.6.9 a run sent with `:replace` keeps the dimensions of the run it
+  replaces for every component when the request sends none, and in a Canadian
+  book also its accounts; to move it, send them in the request, and send an
+  empty `dimensions` list to remove them. Outside Canada name every account
+  again, or the request is refused.
   Posting, batch posting or replacing a run whose pay date falls in the period
   of a prepared or paid remittance (CRA, or Revenu Québec for a Quebec
   employee) is refused with `PAYROLL_REMITTANCE_PERIOD_ALREADY_PREPARED` or
@@ -2471,22 +2473,36 @@ activity or a later run covers it.
   year and whether it reaches the amount from which the business (or its tax
   preparer) records an asset. If so, record it on a fixed-asset account and
   create the fixed asset; otherwise it is an expense. Do not decide a
-  tax election, such as a de minimis threshold, for the person
+  tax election, such as a de minimis threshold, for the person. Record each
+  month's depreciation with `fixed-assets/{asset_id}:depreciate`
 - wrong expense: `expenses/{expense_id}:replace` corrects it and
   `expenses/{expense_id}:cancel` takes it back; both reverse the old entry and
-  keep the history. Do not reverse its entry by hand and do not post an
-  opposite expense
+  keep the history. `:replace` reverses on the original date; with `:cancel`
+  always send `action_date`, the expense's own date while its period is open
+  (without it the reversal is dated today and the old month stays wrong). In a
+  closed period, ask the person as for `PERIOD_CLOSED`. Do not reverse the
+  entry by hand and do not post an opposite expense
 - purchase to prepare without posting it: an expense or bill posts at once and
   has no draft. Show the person the proposal in words and create it after they
-  agree, or create a draft journal entry when they want something saved in the
-  book. A draft keeps its month from closing until it is posted or deleted
-- goods returned while the refund is still to come: record the credit now
-  (credit note for a customer, vendor credit for a supplier) on the date of the
-  return, and the money with `customer-refunds` or `vendor-refunds` against
-  that credit when it arrives. Do not wait for the money to record the return,
-  and do not record the money as new income
-- account of a purchase line: name the account on every line; a line without
-  one is refused when the book's default is of another kind
+  agree. When they want something saved in the book, create a draft journal
+  entry; once they agree, delete the draft (`resources:batchDelete`, resource
+  `journal_entries`) and record the expense or bill, so that it reaches the
+  vendor and its reports. A draft keeps its own month and every later one from
+  closing until it is posted or deleted
+- goods returned while the refund is still to come: record the credit now,
+  dated the day of the return: a credit note for a customer (`:credit-note`
+  with `posting_date`) or a vendor credit for a supplier (`credit_date`).
+  Record the money when it moves as a balance refund, never with `lines`: that
+  would take the return out of sales or costs twice, and for a supplier
+  Vibooks does not warn. For a supplier send `vendor-refunds` with
+  `refund_amount` and `credit_allocations` (`[{vendor_credit_id, amount}]`);
+  for a customer who had paid, `customer-refunds` with `refund_amount` and
+  `refund_account_id` the Customer Deposits account. A customer who had not
+  paid simply owes less and gets no refund. See Credit Notes, Returned Credit
+  And Supplier Credit Refunds
+- account of a purchase line: name the account on every line. From App 1.6.9
+  a line without one is refused when the book's default is of another kind;
+  an older Core may post it to that default
 - credit for a bill: send the bill's own `ap_account_id` with the vendor
   credit. Without it the credit goes to the vendor's or the book's default
   payables account and cannot be applied to a bill on another one
