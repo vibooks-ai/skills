@@ -188,7 +188,7 @@ one with `vibooks-cli describe` (or
 3. the jurisdiction profile's apply operation, when the profile has one
 4. `POST /v1/books/{book_id}/policies`, unless the book already has the
    effective policy the person wants
-5. `POST /v1/books/{book_id}/fiscal-years`, then `GET .../periods` to confirm
+5. `POST /v1/books/{book_id}/fiscal-years`, then `GET /v1/books/{book_id}/periods` to confirm
    that the month to post in has `posting_status: open`
 6. `GET /v1/book-presets`, then the book's presets apply operation; for a US
    book also the chart template preview and apply of the US profile

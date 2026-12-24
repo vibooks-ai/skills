@@ -330,7 +330,7 @@ Revenue in Washington):
   (`POST /v1/books/{book_id}/tax-agencies` with `code`, `name`, `region`, and
   `create_settlement_account: {}` for its own settlement liability, or an
   existing liability the person names), then assign every tax code part
-  (`GET .../tax-agencies:assignments`, `POST .../tax-agencies:assign`), active
+  (`GET /v1/books/{book_id}/tax-agencies:assignments`, `POST /v1/books/{book_id}/tax-agencies:assign`), active
   and inactive codes alike. Never guess an agency from a code's name or rate:
   ask the person. A new tax code in such a book names its `agency_id` (or one
   per component)
@@ -353,7 +353,7 @@ To move to agencies in a book that filed combined returns:
 - file the last combined return in this version, through a date where the
   agencies' periods end, and discard any combined draft
   (`DELETE /v1/books/{book_id}/tax-returns/{id}`)
-- read `GET .../tax-agencies` → `cutover_readiness`, tell the person the
+- read `GET /v1/books/{book_id}/tax-agencies` → `cutover_readiness`, tell the person the
   cut-over date (the day after that return), then create the agencies. A
   return filed by an earlier version is reversed and filed again first
   (`reason` `filed_before_this_version`)
@@ -517,7 +517,7 @@ nobody), and `needs_review`. They are in no total. The summary is finished only
 when `undecided_vendors`, `unclassified_entries` and `entries_without_payee`
 are all empty. Until then never call it finished or say that nobody else needs
 a form: name the vendors, accounts and amounts still open. Then
-`GET .../reports/1099-nec/vendors/{vendor_id}?payment_year=` shows every
+`GET /v1/books/{book_id}/reports/1099-nec/vendors/{vendor_id}?payment_year=` shows every
 payment behind a figure, with its method, parts and bills;
 `payment_channel_source: unrecorded` means nobody said how it was paid. The
 warning `rent_may_need_1099_misc` is about another form that Vibooks does not
@@ -537,7 +537,7 @@ them; if the response warns `us_1099_treatment_dropped`, set the named line
 again.
 
 **Two records of one contractor:** merge them
-(`POST .../vendors/{vendor_id}:merge`); facts only one has are kept when both
+(`POST /v1/books/{book_id}/vendors/{vendor_id}:merge`); facts only one has are kept when both
 have the same 1099 name.
 
 - `VENDOR_MERGE_1099_CONFLICT` names the facts that differ: ask the person which
@@ -556,7 +556,7 @@ warning `backup_withholding_expected` gives `suggested_amount`; do not work out
 the start yourself. Ask the person whether the tax was really withheld, and never
 record it because of the warning. Then:
 
-- on `POST .../payments` send `amount_total` (the cash paid),
+- on `POST /v1/books/{book_id}/payments` send `amount_total` (the cash paid),
   `backup_withholding_amount` and `applications` that add up to both: a bill
   of 1,000.00 paid with 760.00 and 240.00 withheld is applied 1,000.00. On an
   expense the lines keep the full cost
