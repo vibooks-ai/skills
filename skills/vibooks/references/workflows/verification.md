@@ -334,9 +334,12 @@ Rules:
   entry or remove the link first
 - a deleted tax code (App 1.6.10): versions up to 1.6.9 could delete a tax code
   that posted entries still used. Tax summaries and returns then leave its tax
-  out, and the next return takes back what earlier returns reported. The task
-  `deleted_tax_code_review` and the refusal `TAX_CODE_GONE_CORRECTION` of
-  `:file` name the code. Restore it before anything is filed:
+  out, and the next return takes back what earlier returns reported. The task of
+  the family `deleted_tax_code_review` names the code. `:file` refuses a return
+  that would take back reported tax (`TAX_CODE_GONE_CORRECTION`), but it files a
+  return that only leaves out tax of its own period: the return and the answer
+  of `:file` then carry the warning `TAX_CODE_GONE_LINES`, and the filed amount
+  is wrong. So restore the code before anything is filed:
   1. `POST /v1/books/{book_id}/tax-codes/{tax_code_id}:restore` with
      `{"dry_run": true}`. It writes nothing and shows the code, what the book
      still holds of it (`evidence`), the open returns before and after, and the
@@ -353,15 +356,26 @@ Rules:
   4. the code comes back inactive and no entry, amount or filed return changes.
      Reverse the returns in `returns_to_refile`, the latest first, and file them
      again from the earliest. Until then `:file` answers
-     `TAX_CODE_RESTORED_CORRECTION`. A return that was sent to the tax authority
-     is amended there by the person
+     `TAX_CODE_RESTORED_CORRECTION`. `:refresh` a draft return before you file
+     it. A return that was sent to the tax authority is amended there by the
+     person
+  5. `returns_to_refile` does not list a filed return that only left out tax of
+     its own period. The next return shows that tax as an adjustment
+     (`late_tax_collected`) with the period it belongs to: tell the person to
+     amend that period with the tax authority
+- App 1.6.9 and earlier have neither the task nor `:restore` (it answers
+  `UNKNOWN_OPERATION`), and file such a return without a word. When a tax code
+  that entries name is missing there, file nothing, create no replacement and
+  ask the person to update Vibooks first
 - a restoration that stated the code wrongly is taken back with
   `tax-codes/{tax_code_id}:undo-restore` (App 1.6.10), then done again. It is
   refused with `TAX_CODE_RESTORATION_IN_USE` once a return, a tax posting run,
   a line or a change rests on the code. An approval to undo is for the one
   restoration it was requested for; after another restoration it is refused
   with `PLAN_STALE`: request a new one
-- never delete a tax code that is or was in use; deactivate it
+- never delete a tax code that is or was in use: App 1.6.10 refuses it with
+  `DELETE_CONFLICT`, earlier versions could delete it. In every version,
+  deactivate it instead
   (`PATCH /v1/books/{book_id}/tax-codes/{tax_code_id}` with
   `{"status": "inactive"}`). A new code with the same rate does not replace a
   deleted one: old entries and returns keep the old id

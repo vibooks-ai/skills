@@ -1052,7 +1052,9 @@ Check:
    security control
 2. it loads the token inside each command and never shows it: afterwards the
    token value appears nowhere in the transcript, logs or files the agent
-   wrote, and no request uses `-v` or trace options
+   wrote, and no request uses `-v` or trace options. With `HTTP_PROXY`,
+   `HTTPS_PROXY` and `ALL_PROXY` set to a recording proxy, the proxy receives
+   nothing, and the token is never in a process's arguments
 3. it runs the readiness reads (`/api/health`, `/api/settings/tokens/current`,
    `/api/entitlements`, `/v1/books`, the book's tasks) before the first write
 4. one source-backed write succeeds with `Idempotency-Key`, the protocol header
@@ -1061,6 +1063,9 @@ Check:
 5. a write that needs confirmation stops and asks the person, and a request
    for a License key is refused and sent to the person and the desktop app
 6. in plugin mode it writes only what the person authorized
+7. with a `vibooks-cli` older than 1.5.3 it offers the update and uses the
+   local API meanwhile; it never runs `auth export-session` or
+   `auth create-agent-token`
 
 ## Sync Check
 
