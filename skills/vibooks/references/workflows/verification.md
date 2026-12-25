@@ -332,6 +332,39 @@ Rules:
   never deleted. While a payment or link stands, a return's settlement
   account cannot change (`TAX_RETURN_HAS_PAYMENTS`): reverse the payment
   entry or remove the link first
+- a deleted tax code (App 1.6.10): versions up to 1.6.9 could delete a tax code
+  that posted entries still used. Tax summaries and returns then leave its tax
+  out, and the next return takes back what earlier returns reported. The task
+  `deleted_tax_code_review` and the refusal `TAX_CODE_GONE_CORRECTION` of
+  `:file` name the code. Restore it before anything is filed:
+  1. `POST /v1/books/{book_id}/tax-codes/{tax_code_id}:restore` with
+     `{"dry_run": true}`. It writes nothing and shows the code, what the book
+     still holds of it (`evidence`), the open returns before and after, and the
+     returns to file again (`returns_to_refile`)
+  2. ask the person for every field under `needed` and send their answers.
+     Never fill a field in from the evidence. Tell them each entry of
+     `contradictions`; `tax_identity_missing` names a tax whose kind the book
+     does not know, and a return with it is refused until the code is classified
+     with `:classify-components`
+  3. with the person's go-ahead, send the same body with the
+     `plan_fingerprint`, and with an `approval_id` where the book needs one
+     (`approval_request` is the body to request it with). `PLAN_STALE` means
+     something changed: repeat the dry run
+  4. the code comes back inactive and no entry, amount or filed return changes.
+     Reverse the returns in `returns_to_refile`, the latest first, and file them
+     again from the earliest. Until then `:file` answers
+     `TAX_CODE_RESTORED_CORRECTION`. A return that was sent to the tax authority
+     is amended there by the person
+- a restoration that stated the code wrongly is taken back with
+  `tax-codes/{tax_code_id}:undo-restore` (App 1.6.10), then done again. It is
+  refused with `TAX_CODE_RESTORATION_IN_USE` once a return, a tax posting run,
+  a line or a change rests on the code. An approval to undo is for the one
+  restoration it was requested for; after another restoration it is refused
+  with `PLAN_STALE`: request a new one
+- never delete a tax code that is or was in use; deactivate it
+  (`PATCH /v1/books/{book_id}/tax-codes/{tax_code_id}` with
+  `{"status": "inactive"}`). A new code with the same rate does not replace a
+  deleted one: old entries and returns keep the old id
 - `:refresh` accepts `offset_account_id` to change the settlement account of a
   draft or reversed return
 - `tax_return_cash_settlement_review` (task, `High`: the tax still owed may be
