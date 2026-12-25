@@ -275,14 +275,15 @@ Do not use `npx` as the primary install path for `vibooks-cli`.
 
 Use vibooks-cli 1.5.3 or later. Earlier versions print the value of
 `VIBOOKS_TOKEN` in their help and errors, and send the token to a proxy set in
-`HTTP_PROXY` or `ALL_PROXY`. `vibooks-cli --version` is safe to run in every
-version. If it says less than 1.5.3, tell the person that 1.5.3 is a security
-release and offer the update (Update To The Current Official Build). Until it
-is updated, use the local API below and do not run the older version.
+`HTTP_PROXY` or `ALL_PROXY`, in capital or small letters. `vibooks-cli --version`
+is safe to run in every version. If it says less than 1.5.3, tell the person
+that 1.5.3 is a security release and offer the update (Update To The Current
+Official Build). Until it is updated, use the local API below and do not run the
+older version.
 
 If an older version was used where an agent, another person or a proxy could see
-its output or traffic, a token may have been seen. Tell the person to replace it; the
-steps are at https://vibooks.ai/support/#vibooks-cli-tokens in five languages:
+its output or traffic, a token may have been seen. Tell the person to replace it;
+the steps are at https://vibooks.ai/support/#vibooks-cli-tokens in five languages:
 
 - in Vibooks, open API Tokens and choose Revoke for that token. If it was "Local
   API access", quit Vibooks completely and open it again; Vibooks saves a new
@@ -292,11 +293,13 @@ steps are at https://vibooks.ai/support/#vibooks-cli-tokens in five languages:
   mark, and revoke the ones the person does not know: whoever had an owner token
   could make more, and those stay valid ("Local Bootstrap" on a server is the
   recovery token itself, not a sign of misuse)
-- if `auth enroll-agent` of an older version ran while `HTTP_PROXY` or
-  `ALL_PROXY` was set, the recovery token went to the proxy too, and revoking API
-  tokens does not replace it. On a Linux server the person first follows step 3 at
-  https://vibooks.ai/support/#vibooks-cli-tokens (they run it, not you: it writes
-  a secret). The desktop app cannot replace it yet: other computers must not reach
+- if an older version ran `auth enroll-agent`, `auth enroll-person`, or
+  `auth create-agent-token` without a saved token while `HTTP_PROXY` or
+  `ALL_PROXY` was set, in capital or small letters, the recovery token went to the
+  proxy too, and revoking API tokens does not replace it. On a Linux server the
+  person first follows the steps for a Linux server at
+  https://vibooks.ai/support/#vibooks-cli-tokens (they run them, not you: they
+  write a secret). The desktop app cannot replace it yet: other computers must not reach
   that Vibooks through a reverse proxy
 
 ### Without `vibooks-cli`: the local API
@@ -327,7 +330,7 @@ first use, follow the steps below in order; a first run needs nothing else.
    Give curl the token through its standard input (`--config -`), never with
    `-H "Authorization: ..."`: other programs on the computer can read a
    command's arguments. Always add `--noproxy "*"`: with a proxy set, for
-   example in `HTTP_PROXY`, curl would send the token to that proxy. Start with
+   example in `http_proxy`, curl would send the token to that proxy. Start with
    `-q`, so a personal curl settings file changes neither.
 
    macOS, Linux and Git Bash (in Git Bash the first line is
