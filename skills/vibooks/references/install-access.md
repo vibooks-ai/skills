@@ -281,7 +281,8 @@ release and offer the update (Update To The Current Official Build). Until it
 is updated, use the local API below and do not run the older version.
 
 If an older version was used where an agent, another person or a proxy could see
-its output or traffic, a token may have been seen. Tell the person to replace it:
+its output or traffic, a token may have been seen. Tell the person to replace it; the
+steps are at https://vibooks.ai/support/#vibooks-cli-tokens in five languages:
 
 - in Vibooks, open API Tokens and choose Revoke for that token. If it was "Local
   API access", quit Vibooks completely and open it again; Vibooks saves a new
@@ -293,9 +294,9 @@ its output or traffic, a token may have been seen. Tell the person to replace it
   recovery token itself, not a sign of misuse)
 - if `auth enroll-agent` of an older version ran while `HTTP_PROXY` or
   `ALL_PROXY` was set, the recovery token went to the proxy too, and revoking API
-  tokens does not replace it. On a Linux server the person follows the steps for
-  this case in the release notes of vibooks-cli 1.5.3, before the two steps
-  above. The desktop app cannot replace it yet: other computers must not reach
+  tokens does not replace it. On a Linux server the person first follows step 3 at
+  https://vibooks.ai/support/#vibooks-cli-tokens (they run it, not you: it writes
+  a secret). The desktop app cannot replace it yet: other computers must not reach
   that Vibooks through a reverse proxy
 
 ### Without `vibooks-cli`: the local API
